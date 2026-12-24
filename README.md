@@ -45,12 +45,24 @@ The printed hash must match the value in the release page and in `SHA256SUMS.txt
 | Planning | Surface, terrain warnings and elevation profile |
 |---|---|
 | ![Planning form](docs/screenshots/planning-home.png) | ![Surface, terrain warnings and elevation profile](docs/screenshots/profile-terrain.png) |
-| **Route map and PNG** | **GPX, KML and local itinerary file** |
-| ![Route map with PNG download](docs/screenshots/route-map.png) | ![GPX, KML and local itinerary file](docs/screenshots/gpx-local-file.png) |
 
-Dark theme:
+| Route map — Relief | Route map — Hybrid (satellite + labels) |
+|---|---|
+| ![Route map in Relief mode with route, waypoints, legend and PNG download](docs/screenshots/route-map.png) | ![Route map in Hybrid mode with satellite imagery, place labels, route, waypoints and legend](docs/screenshots/route-map-hybrid.png) |
 
-![Dark theme elevation profile with terrain overlay](docs/screenshots/profile-terrain-dark.png)
+| GPX, KML and local itinerary file | Profile playback |
+|---|---|
+| ![GPX, KML and local itinerary file box](docs/screenshots/gpx-local-file.png) | ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) |
+
+| Dark theme profile with terrain overlay | In-app Quick Guide — Start |
+|---|---|
+| ![Dark theme elevation profile with terrain overlay](docs/screenshots/profile-terrain-dark.png) | ![In-app Quick Guide, Start tab, with safety note and eight tabs](docs/screenshots/quick-guide.png) |
+
+In-app Quick Guide — About Trackable Path, credits and donations:
+
+![In-app Quick Guide About tab with credits, services, Bitcoin and Lightning donation addresses](docs/screenshots/quick-guide-about.png)
+
+*Hybrid map view: Esri World Imagery with Esri World Boundaries and Places labels; map data © OpenStreetMap contributors.*
 
 ## What it does
 
