@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trackable Path – test unitari</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 24px; color: #14221c; background: #f6f8f5; }
+    h1 { font-size: 20px; }
+    .summary { font-size: 16px; font-weight: 700; padding: 10px 14px; border-radius: 10px; display: inline-block; margin-bottom: 14px; }
+    .ok { background: #e2f4e9; color: #146c43; }
+    .ko { background: #fde7e7; color: #b42318; }
+    li { margin: 5px 0; font-size: 13.5px; line-height: 1.45; }
+    .pass { color: #146c43; }
+    .fail { color: #b42318; font-weight: 700; }
+    .info { color: #667970; }
+  </style>
+</head>
+<body>
+  <h1>Trackable Path – test unitari</h1>
+  <div id="summary" class="summary">Esecuzione…</div>
+  <ul id="list"></ul>
+
+  <script>
+    /* I test legacy girano in italiano + sistema metrico; le sezioni EN/imperiali cambiano lingua al volo. */
+    try { localStorage.setItem('tp-lang', 'it'); localStorage.removeItem('tp-units'); } catch (e) {}
+  </script>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/geo.js"></script>
+  <script src="../js/units.js"></script>
+  <script src="../js/providers.js"></script>
+  <script src="../js/feasibility.js"></script>
+  <script src="../js/planner.js"></script>
+  <script src="../js/gpx.js"></script>
+  <script src="../js/itinerary-file.js"></script>
+  <script src="../js/report.js"></script>
+  <script src="../js/elevation-chart.js"></script>
+  <script src="../js/mapimage.js"></script>
+  <script src="../js/mapview.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/autocomplete.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

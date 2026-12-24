@@ -1,0 +1,84 @@
+Trackable Path
+Copyright (c) 2026 Ya³c
+https://github.com/Yac79/trackable-path
+
+Trackable Path is distributed under the GNU General Public License v3.0
+(see LICENSE). This NOTICE collects attributions and third-party terms
+for components and data used by the application.
+
+Bundled third-party software
+----------------------------
+
+Leaflet 1.9.4
+  Interactive map library.
+  Copyright (c) 2010-2023 Vladimir Agafonkin
+  Copyright (c) 2010-2011 CloudMade
+  License: BSD 2-Clause
+  Full license text: vendor/leaflet/LICENSE
+  Project: https://leafletjs.com/
+
+Map data, tiles and online services
+-----------------------------------
+
+Trackable Path is a static local app with no backend of its own. When
+online, the browser sends requests directly to public third-party
+services. Their terms, usage policies and privacy policies apply.
+
+OpenStreetMap
+  Map data and way tags (including mtb:scale, surface, smoothness,
+  tracktype, ford, sac_scale, seasonal and access:conditional).
+  Data (c) OpenStreetMap contributors, available under the
+  Open Database License (ODbL): https://www.openstreetmap.org/copyright
+
+OpenStreetMap API
+  https://api.openstreetmap.org/
+
+BRouter
+  Primary bicycle routing, surface, elevation and way-tag data.
+  https://brouter.de/brouter
+
+OSRM / routing.openstreetmap.de
+  Routing/distance tables and backup routing.
+  https://routing.openstreetmap.de/
+
+Valhalla / valhalla1.openstreetmap.de
+  Elevation and backup routing attributes / way IDs.
+  https://valhalla1.openstreetmap.de/
+
+Nominatim
+  Place search / geocoding.
+  https://nominatim.openstreetmap.org/
+
+Photon (Komoot)
+  Address and place autocomplete / geocoding.
+  https://photon.komoot.io/
+
+Open-Meteo Geocoding
+  Place suggestions.
+  https://open-meteo.com/
+
+BigDataCloud
+  Reverse geocoding.
+  https://www.bigdatacloud.com/
+
+Esri World Street Map, World Imagery and World Boundaries and Places
+  Relief, satellite and hybrid map tiles.
+  Tiles (c) Esri - Esri, HERE, Garmin, (c) OpenStreetMap contributors.
+  https://www.esri.com/
+
+OpenTopoMap
+  Alternative relief tiles.
+  (c) OpenTopoMap (CC-BY-SA), (c) OpenStreetMap contributors.
+  https://opentopomap.org/
+
+Trackable Path is not affiliated with, sponsored by or endorsed by any
+of these service providers or data contributors. Service availability,
+coverage and terms may change independently of this project.
+
+No warranty
+-----------
+
+Trackable Path is provided "as is", without warranty of any kind.
+Routes, surfaces, legality checks, trail difficulty ratings and terrain
+warnings are informational aids only. Always verify the route on site
+and follow local rules and signs.

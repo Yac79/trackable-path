@@ -1,0 +1,21 @@
+# OS / editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local temporary files and release artifacts
+*.tmp
+*.log
+release/
+dist/
+*.zip
+
+# Local itinerary snapshots and test pages created during verification
+*.tproute.json
+index_it_check.html
+itinerary_e2e.html
+*_e2e.html

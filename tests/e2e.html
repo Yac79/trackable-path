@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trackable Path – test end-to-end</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; background: #f4f6f2; color: #14221c; }
+    #wrap { max-width: 1440px; margin: 0 auto; padding: 16px; }
+    pre { background: #fff; border: 1px solid #dfe7e1; border-radius: 12px; padding: 14px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+    #mapImg { display: none; width: 1400px; max-width: 100%; height: auto; border-radius: 12px; }
+    #status { font-weight: 700; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="status">Esecuzione test end-to-end…</div>
+    <img id="mapImg" alt="Mappa generata" />
+    <pre id="e2e-json">in corso…</pre>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/geo.js"></script>
+  <script src="../js/providers.js"></script>
+  <script src="../js/feasibility.js"></script>
+  <script src="../js/planner.js"></script>
+  <script src="../js/gpx.js"></script>
+  <script src="../js/report.js"></script>
+  <script src="../js/elevation-chart.js"></script>
+  <script src="../js/mapimage.js"></script>
+  <script>
+    (async function () {
+      var params = new URLSearchParams(location.search);
+      var input = {
+        refText: params.get('ref') || 'Cologna Veneta',
+        destText: params.get('dest') || '',
+        zoneText: params.get('zone') !== null ? params.get('zone') : 'Colli Berici e Colli Euganei',
+        bikeType: params.get('bike') || 'gravel',
+        distanceKm: Number(params.get('km') || 60),
+        difficulty: params.get('diff') || 'impegnativo',
+        rideType: params.get('ride') || 'loop'
+      };
+      var progress = [];
+      var t0 = performance.now();
+      var pre = document.getElementById('e2e-json');
+      var status = document.getElementById('status');
+      try {
+        var result = await TP.Planner.generate(input, function (p) { progress.push(Math.round(p.pct) + '% ' + p.label); });
+        var tPlan = performance.now();
+        var gpx = TP.GPX.buildGPX(result);
+        var kml = TP.GPX.buildKML(result);
+        var map = await TP.MapImage.render(result);
+        var tEnd = performance.now();
+        var r = result.route;
+        var doc = new DOMParser().parseFromString(gpx, 'application/xml');
+        var kdoc = new DOMParser().parseFromString(kml, 'application/xml');
+        var trk = doc.getElementsByTagNameNS('http://www.topografix.com/GPX/1/1', 'trkpt');
+        var pts = r.points10m;
+        var maxChord = 0, minChord = Infinity, sumChord = 0;
+        for (var i = 1; i < pts.length; i++) {
+          var d = TP.Geo.distanceM(pts[i - 1], pts[i]);
+          if (d > maxChord) maxChord = d;
+          if (d < minChord) minChord = d;
+          sumChord += d;
+        }
+        var wpGaps = [];
+        for (var w = 1; w < r.waypoints.length; w++) wpGaps.push(+(r.waypoints[w].km - r.waypoints[w - 1].km).toFixed(2));
+        var cm = TP.Chart.computeModel(r.points10m, r.waypoints);
+        var summary = {
+          elapsedMs: Math.round(tEnd - t0),
+          planMs: Math.round(tPlan - t0),
+          mapMs: Math.round(tEnd - tPlan),
+          rideType: result.rideType || 'loop',
+          dest: result.dest || null,
+          notices: result.notices || [],
+          chart: cm ? { totalKm: +cm.totalKm.toFixed(1), maxEle: Math.round(cm.maxEle), minEle: Math.round(cm.minEle), yMin: cm.yMin, yMax: cm.yMax, ticksX: cm.ticksX.length, ticksY: cm.ticksY.length, wps: cm.waypoints.length } : null,
+          files: { gpx: TP.GPX.fileBaseName(result, 'gpx'), kml: TP.GPX.fileBaseName(result, 'kml') },
+          ref: result.ref,
+          zones: result.zones.map(function (z) { return { name: z.name, lat: +z.lat.toFixed(4), lon: +z.lon.toFixed(4), hasBbox: !!z.bbox }; }),
+          profile: result.profile.label,
+          km: +r.km.toFixed(2),
+          durationMin: Math.round(r.durationMin),
+          dPlus: r.dPlus, dPlusPerKm: +r.dPlusPerKm.toFixed(2), auxGain: r.auxGain,
+          difficulty: r.difficultyLabel, difficultyKey: r.difficultyKey, requested: r.requestedDifficultyLabel,
+          direction: r.orientation, directionLabel: r.directionLabel,
+          eleMin: r.eleMin, eleMax: r.eleMax,
+          surfaces: { pavedPct: +r.surfaces.pavedPct.toFixed(1), unpavedPct: +r.surfaces.unpavedPct.toFixed(1), otherPct: +r.surfaces.otherPct.toFixed(1), pavedKm: +r.surfaces.pavedKm.toFixed(1), unpavedKm: +r.surfaces.unpavedKm.toFixed(1), otherKm: +r.surfaces.otherKm.toFixed(1), detail: Object.fromEntries(Object.entries(r.surfaces.detail).map(function (e) { return [e[0], +e[1].toFixed(1)]; })) },
+          traffic: { busyPct: +r.traffic.busyPct.toFixed(1), busyKm: +r.traffic.busyKm.toFixed(1), mediumPct: +r.traffic.mediumPct.toFixed(1), quietPct: +r.traffic.quietPct.toFixed(1), cycleNetPct: +r.traffic.cycleNetPct.toFixed(1), cyclewayPct: +r.traffic.cyclewayPct.toFixed(1) },
+          zonesStats: r.zones.map(function (z) { return { name: z.name, kmInside: +z.kmInside.toFixed(1), pct: +z.pct.toFixed(1), covered: z.covered, distKm: z.distKm === null ? null : +z.distKm.toFixed(2) }; }),
+          geometry: { orientation: r.geometry.orientation, sweepDeg: +r.geometry.sweepDeg.toFixed(1), reverseRatio: +r.geometry.reverseRatio.toFixed(4), crossings: r.geometry.crossings, crossingSamples: r.geometry.crossingSamples, overlapKm: +r.geometry.overlapKm.toFixed(2), areaKm2: +r.geometry.signedAreaKm2.toFixed(1) },
+          waypoints: r.waypoints.map(function (w) { return { seq: w.seq, kind: w.kind, km: +w.km.toFixed(2), name: w.name, zone: w.zone }; }),
+          waypointGaps: wpGaps,
+          breakdown: Object.fromEntries(Object.entries(r.breakdown).map(function (e) { return [e[0], { w: e[1].weight, s: e[1].score }]; })),
+          score: +r.score.toFixed(1),
+          candidates: r.candidates,
+          validations: r.validations,
+          points: { count10m: pts.length, avgStepM: +(r.km * 1000 / (pts.length - 1)).toFixed(2), minChordM: +minChord.toFixed(2), maxChordM: +maxChord.toFixed(2), avgChordM: +(sumChord / (pts.length - 1)).toFixed(2), firstLastDistM: +TP.Geo.distanceM(pts[0], pts[pts.length - 1]).toFixed(3) },
+          gpx: { chars: gpx.length, trkpts: trk.length, parserError: !!doc.querySelector('parsererror'), wpts: doc.getElementsByTagNameNS('http://www.topografix.com/GPX/1/1', 'wpt').length },
+          kml: { chars: kml.length, parserError: !!kdoc.querySelector('parsererror') },
+          map: { width: map.width, height: map.height, zoom: map.zoom, tileSource: map.tileSource, attribution: map.attribution, dataUrlChars: map.dataUrl.length },
+          progress: progress
+        };
+        if (params.get('show') === '1') {
+          var img = document.getElementById('mapImg');
+          img.style.display = 'block';
+          img.src = map.dataUrl;
+        }
+        pre.textContent = JSON.stringify(summary, null, 2);
+        status.textContent = 'E2E OK';
+        document.title = 'E2E OK ' + summary.km + 'km ' + summary.difficulty;
+      } catch (e) {
+        pre.textContent = JSON.stringify({ error: String(e), userMessage: e && e.userMessage, detail: e && e.detail ? String(e.detail) : null, progress: progress }, null, 2);
+        status.textContent = 'E2E FAIL';
+        document.title = 'E2E FAIL';
+      }
+    })();
+  </script>
+</body>
+</html>
