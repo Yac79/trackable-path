@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.40.2 - file locale dell'itinerario
+   Trackable Path v1.41.0 - file locale dell'itinerario
    Snapshot JSON versionato dell'itinerario già calcolato:
    esportazione e importazione senza nuovo routing né ricalcolo.
    ============================================================ */
@@ -8,7 +8,7 @@
 
   var TP = window.TP = window.TP || {};
   var FORMAT = 'trackable-path-itinerary';
-  var SCHEMA_VERSION = 1;
+  var SCHEMA_VERSION = 2;
   var MAX_FILE_BYTES = 25 * 1024 * 1024;
   var MAX_POINTS = 45000;
   var MAX_RAW_POINTS = 80000;
@@ -445,6 +445,9 @@
     var editRes = result._editRes ? normalizeEditRes(result._editRes, rideType) : null;
     if (rideType === 'loop' && !editRes) fail('missing');
     var terrain = safeClone(route.terrain || { status: 'unavailable', alerts: [], segments: [] }) || { status: 'unavailable', alerts: [], segments: [] };
+    var maneuvers = (TP.TurnCues && Array.isArray(route.maneuvers)) ? TP.TurnCues.normalizeManeuvers(route.maneuvers, km) : [];
+    var maneuversSource = '';
+    if (maneuvers.length) maneuversSource = (route.maneuversSource === 'valhalla') ? 'valhalla' : 'geometry';
     var savedAt = (typeof opts.savedAt === 'string' && opts.savedAt) ? opts.savedAt : new Date().toISOString();
     var snapshot = {
       format: FORMAT,
@@ -503,6 +506,8 @@
         waypoints: waypoints,
         validations: safeClone(route.validations || {}),
         terrain: terrain,
+        maneuvers: maneuvers,
+        maneuversSource: maneuversSource,
         manualEdit: safeClone(route.manualEdit),
         points: compactPoints(route.points10m)
       },
@@ -515,12 +520,28 @@
     return JSON.stringify(buildSnapshot(result, opts));
   }
 
+  function normalizeStoredManeuvers(raw, km) {
+    if (raw === undefined || raw === null) return [];
+    if (!Array.isArray(raw) || raw.length > 500) fail('missing');
+    if (!TP.TurnCues || typeof TP.TurnCues.normalizeManeuver !== 'function') fail('missing');
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var m = TP.TurnCues.normalizeManeuver(raw[i], km);
+      if (!m) fail('missing');
+      out.push(m);
+    }
+    return out;
+  }
+
   function normalizeRoute(raw, ctx) {
     if (!isObj(raw)) fail('missing');
     var km = finiteNum(raw.km, NaN);
     if (!isFinite(km) || km <= 0 || km > 2000) fail('missing');
     var points = normalizePoints(raw.points);
     var waypoints = normalizeWaypoints(raw.waypoints);
+    var maneuvers = normalizeStoredManeuvers(raw.maneuvers, km);
+    var maneuversSource = '';
+    if (maneuvers.length) maneuversSource = (raw.maneuversSource === 'valhalla') ? 'valhalla' : 'geometry';
     var zones = [];
     if (Array.isArray(raw.zones)) {
       raw.zones.forEach(function (z) {
@@ -556,6 +577,8 @@
       waypoints: waypoints,
       validations: isObj(raw.validations) ? safeClone(raw.validations) : { distanceWithinTolerance: false, closedLoop: false, waypointsSpacingOk: false, warnings: [] },
       terrain: normalizeTerrain(raw.terrain, km),
+      maneuvers: maneuvers,
+      maneuversSource: maneuversSource,
       manualEdit: raw.manualEdit === null || raw.manualEdit === undefined ? null : safeClone(raw.manualEdit),
       points: points
     };
@@ -571,7 +594,7 @@
     var ver = Number(raw.schemaVersion);
     if (!isFinite(ver) || ver < 1) fail('format');
     if (ver > SCHEMA_VERSION) fail('newer');
-    if (ver !== SCHEMA_VERSION) fail('format');
+    if (ver !== 1 && ver !== SCHEMA_VERSION) fail('format');
     if (typeof raw.savedAt !== 'string' || raw.savedAt.length > 40 || !isFinite(new Date(raw.savedAt).getTime())) fail('missing');
     if (!isObj(raw.route)) fail('missing');
     var input = normalizeInput(raw.input, null);
@@ -601,7 +624,7 @@
     if (input.rideType === 'point' && raw.editRes) editRes = null;
     var map = normalizeMap(raw.map);
     return {
-      format: FORMAT, schemaVersion: SCHEMA_VERSION,
+      format: FORMAT, schemaVersion: ver,
       appVersion: str(raw.appVersion, 30),
       savedAt: raw.savedAt,
       disclaimer: str(raw.disclaimer, 600),

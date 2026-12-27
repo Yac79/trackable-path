@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.40.2 – interfaccia utente
+   Trackable Path v1.41.0 – interfaccia utente
    ============================================================ */
 (function () {
   'use strict';
@@ -1196,6 +1196,7 @@
     $('btnGpx').addEventListener('click', function () { downloadText(f.gpxName, f.gpx, 'application/gpx+xml'); });
     $('btnKml').addEventListener('click', function () { downloadText(f.kmlName, f.kml, 'application/vnd.google-earth.kml+xml'); });
     $('btnKmlFull').addEventListener('click', function () { downloadText(f.kmlFullName, f.kmlFull, 'application/vnd.google-earth.kml+xml'); });
+    if ($('btnTcx')) $('btnTcx').addEventListener('click', function () { downloadText(f.tcxName, f.tcx, 'application/vnd.garmin.tcx+xml'); });
     $('btnPng').addEventListener('click', function () { downloadCurrentPng(); });
   }
 
@@ -1896,6 +1897,13 @@
     var terrainPromise = (TP.Planner && typeof TP.Planner.computeTerrainAlerts === 'function')
       ? TP.Planner.computeTerrainAlerts(result).catch(function () { return null; })
       : Promise.resolve(null);
+    // v1.41.0 – indicazioni di svolta: online con Valhalla trace_route; offline (import o modifica manici) da snapshot o geometria
+    var offlineCues = !!opts.savedMap || !!result._importedSnapshot || !!opts.keepSpurEdit;
+    var cuePromise = (TP.TurnCues && typeof TP.TurnCues.ensure === 'function')
+      ? (offlineCues
+          ? Promise.resolve(TP.TurnCues.ensureOffline(result, { recompute: !!opts.keepSpurEdit }))
+          : TP.TurnCues.ensure(result).catch(function () { return TP.TurnCues.ensureOffline(result, { recompute: true }); }))
+      : Promise.resolve([]);
     setProgress(88, T('app.prog.map'));
     await new Promise(function (r) { setTimeout(r, 30); });
     if (!isCurrent()) return false;
@@ -1915,6 +1923,7 @@
       if (!isCurrent()) return false;
     }
     await terrainPromise;
+    await cuePromise;
     if (!isCurrent()) return false;
     if (!result.route.terrain || !result.route.terrain.status) result.route.terrain = { status: 'unavailable', alerts: [], segments: [] };
 
@@ -1924,11 +1933,14 @@
     var gpx = TP.GPX.buildGPX(result);
     var kml = TP.GPX.buildKML(result);
     var kmlFull = TP.GPX.buildKMLFull(result);
+    var tcx = (TP.TurnCues && typeof TP.TurnCues.buildTcx === 'function') ? TP.TurnCues.buildTcx(result) : '';
     var files = {
       gpx: gpx, kml: kml, kmlFull: kmlFull, mapDataUrl: map.dataUrl,
       gpxName: TP.GPX.fileBaseName(result, 'gpx'),
       kmlName: TP.GPX.fileBaseName(result, 'kml'),
       kmlFullName: TP.GPX.fileBaseName(result, 'kml', 'completo'),
+      tcx: tcx,
+      tcxName: TP.GPX.fileBaseName(result, 'tcx'),
       pngName: TP.GPX.fileBaseName(result, 'png'),
       pngNames: {
         relief: TP.GPX.fileBaseName(result, 'png'),
@@ -1940,8 +1952,11 @@
       gpxSizeBytes: new Blob([gpx]).size,
       kmlSizeBytes: new Blob([kml]).size,
       kmlFullSizeBytes: new Blob([kmlFull]).size,
+      tcxSizeBytes: new Blob([tcx]).size,
       kmlPoints: TP.Geo.thinByDistance(result.route.points10m, 45).length,
       kmlFullPoints: result.route.points10m.length,
+      maneuverCount: Array.isArray(result.route.maneuvers) ? result.route.maneuvers.length : 0,
+      maneuversSource: result.route.maneuversSource || '',
       pngWidth: map.width, pngHeight: map.height,
       attribution: map.attribution
     };

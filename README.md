@@ -1,6 +1,6 @@
 # Trackable Path
 
-**Portable, local-first cycling route builder** — create custom loops and one-way rides with elevation profile, surface and traffic analysis, trail difficulty, OpenStreetMap terrain warnings, interactive map, PNG, GPX/KML and local itinerary files.
+**Portable, local-first cycling route builder** — create custom loops and one-way rides with elevation profile, surface and traffic analysis, trail difficulty, OpenStreetMap terrain warnings, interactive map, PNG, GPX/KML/TCX and local itinerary files.
 
 [![Trackable Path — route description, waypoints and surface analysis](docs/screenshots/results-overview.png)](docs/screenshots/results-overview.png)
 
@@ -52,7 +52,7 @@ The printed hash must match the value in the release page and in `SHA256SUMS.txt
 
 | GPX, KML and local itinerary file | Profile playback |
 |---|---|
-| ![GPX, KML and local itinerary file box](docs/screenshots/gpx-local-file.png) | ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) |
+| ![GPX, KML, TCX and local itinerary file box](docs/screenshots/gpx-local-file.png) | ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) |
 
 | Dark theme profile with terrain overlay | In-app Quick Guide — Start |
 |---|---|
@@ -75,19 +75,21 @@ In-app Quick Guide — About Trackable Path, credits and donations:
   2. **Main waypoints** — ordered list with km, names and area tags.
   3. **Surface and difficulty** — surface bar and legend, traffic/cycleway data, elevation gain, max elevation, estimated time, terrain warnings, allowed S levels and **interactive elevation profile**.
   4. **Route map** — interactive Leaflet map (Relief, Satellite, Hybrid) plus **PNG download**, and manual spur editing for loops.
-  5. **GPX and KML track** — GPX every 10 m, light KML for Google My Maps, full KML for Google Earth and compatible devices, plus a **local itinerary file** box.
+  5. **GPX, KML and TCX tracks** — GPX every 10 m, **TCX course** with turn-by-turn `CoursePoint` cues (turn type, street names where available, roundabout exits) for Garmin devices and compatible apps, light KML for Google My Maps, full KML for Google Earth and compatible devices, plus a **local itinerary file** box.
+- **Turn-by-turn course export (TCX):** after the route is chosen, the app reads the manoeuvres along the final track through Valhalla `trace_route` (turn type, street names where available, roundabout exit count) without recalculating the route, and builds a TCX course with `CoursePoint` cues. If the service is unavailable, approximate cues are derived from the track geometry offline (no street names). The cues are stored in the local itinerary file, so TCX export works offline too. GPX and KML are unchanged; apps that do not read TCX can still follow the GPX track or recalculate it.
 - **Elevation profile tools:** distance/elevation/gradient/surface/S tooltip, steepest-section bands and badges, zoom/pan, and **playback** (Play/Pause, Stop, Loop, speed 0.25×–4×) synchronized with a dot on the map.
 - **OpenStreetMap terrain warnings:** objective warnings read from OSM way tags — `smoothness` (bad/very_bad/horrible/very_horrible/impassable) and `ford=yes` as warnings; `tracktype` grade3–5, `surface` mud/sand/grass/ground, `bicycle=dismount` ≥ 200 m, `sac_scale`, `seasonal` and `access:conditional` as info. They are the same for every bike and never block a route. An optional profile overlay (off by default) draws hatched bands from the top of the chart down to the profile line and adds a terrain row to the tooltip.
-- **Local itinerary snapshots (`.tproute.json`):** **Save itinerary** downloads a versioned JSON snapshot of the calculated route (route, track, waypoints, surface, traffic, trail difficulty, terrain warnings, OpenStreetMap way tags, relief PNG and data for manual spur editing). **Open itinerary** restores all 5 sections, profile, terrain toggle, local PNG/GPX/KML downloads and spur editing **without recalculating the route** — no routing, geocoding, OSM or map-image requests. In Chrome/Edge/Chromium the save dialog lets you choose folder and filename; cancelling downloads nothing. Invalid, damaged or newer-version files are refused with a clear message.
+- **Local itinerary snapshots (`.tproute.json`, schema 2):** **Save itinerary** downloads a versioned JSON snapshot of the calculated route (route, track, waypoints, surface, traffic, trail difficulty, terrain warnings, turn manoeuvres, OpenStreetMap way tags, relief PNG and data for manual spur editing). **Open itinerary** restores all 5 sections, profile, terrain toggle, local PNG/GPX/KML/TCX downloads and spur editing **without recalculating the route** — no routing, geocoding, OSM or map-image requests. Older schema 1 snapshots still open and receive geometric cues (no street names) for TCX. In Chrome/Edge/Chromium the save dialog lets you choose folder and filename; cancelling downloads nothing. Invalid, damaged or newer-version files are refused with a clear message.
 - **Manual spur editing:** for loops, **Edit spurs** highlights removable out-and-back spurs on the map and in a list; start/finish access spurs are protected. Cut a spur without new routing, with multi-step **Undo last edit** and **Restore original**.
 - **Interface:** English (default) and Italian, metric/imperial units and light/dark theme independent; responsive layout; 8-tab in-app quick guide with About, credits and copy buttons for donations.
 - **No tracking, no account, no paid tier.** The app is static HTML/CSS/JS; preferences stay in the browser and itineraries stay on your device.
 
 ## What it does not do
 
-- **It is not a fully offline router or offline map app.** Creating a new itinerary requires internet access to third-party public services; interactive maps and Satellite/Hybrid tiles also require internet. Only opening the app, reopening saved `.tproute.json` snapshots and viewing their saved relief PNG work without network.
+- **It is not a fully offline router or offline map app.** Creating a new itinerary requires internet access to third-party public services; interactive maps and Satellite/Hybrid tiles also require internet. Opening the app, reopening saved `.tproute.json` snapshots, viewing their saved relief PNG and exporting their GPX/KML/TCX files work without network.
 - **No account, signup, cloud sync, community comments or backend.** There is no Trackable Path server; nothing is uploaded to the author.
-- **No GPS navigation, live tracking or native mobile app.** Playback is a preview of the elevation profile and map position, not turn-by-turn guidance.
+- **No in-app GPS navigation, live tracking or native mobile app.** Playback is a preview of the elevation profile and map position, not turn-by-turn guidance inside Trackable Path. Turn cues are exported for third-party navigation apps/devices.
+- **Turn-by-turn export depends on the app.** TCX courses with turn cues are intended for Garmin devices and apps that support TCX courses; other apps may follow the GPX track (often with cues derived from geometry) or recalculate the route, which can differ from the Trackable Path route. No single file format guarantees street-level instructions in every app; always check the route on site.
 - **Routes are suggestions, not guarantees.** Third-party routing data, OpenStreetMap tags and surface/terrain classifications can be incomplete or outdated; legality, access rules, surfaces, warnings and road conditions may change. Always check the route on site and follow local rules and signs.
 - **Saved itineraries are historical snapshots.** Opening a `.tproute.json` does not recalculate it; roads, restrictions, surfaces and warnings may have changed since it was saved. Regenerating is always an explicit user action.
 - **No macOS/Safari claim.** The app has been verified on Windows (Chrome, Edge, Brave) and Linux Mint (Brave, Brave Origin, Firefox); Chrome/Chromium on Linux was not tested separately and macOS/Safari were not tested.
@@ -135,7 +137,7 @@ Main services used (without API keys):
 
 - **BRouter** — primary route calculation, surface, elevation and way tags: <https://brouter.de/brouter>
 - **OSRM** — routing/distance tables and backup route: <https://routing.openstreetmap.de/>
-- **Valhalla** — elevation and backup route attributes/way IDs: <https://valhalla1.openstreetmap.de/>
+- **Valhalla** — elevation, backup route attributes/way IDs and turn-by-turn cues along the final track (`trace_route`): <https://valhalla1.openstreetmap.de/>
 - **OpenStreetMap API** — way tags such as `mtb:scale` and terrain tags: <https://api.openstreetmap.org/>
 - **Nominatim** — place lookup: <https://nominatim.openstreetmap.org/>
 - **Photon** — address/place autocomplete: <https://photon.komoot.io/>
@@ -147,14 +149,14 @@ Main services used (without API keys):
 
 ## Tests
 
-Open `tests/tests.html` in a modern browser: the page runs the local unit suite and shows the result (expected: **PASS 622/622**). No installation is needed. The suite covers configuration, routing helpers, legality, trail difficulty, terrain warnings, elevation chart, playback, itinerary snapshot/validation, i18n and more.
+Open `tests/tests.html` in a modern browser: the page runs the local unit suite and shows the result (expected: **PASS 645/645**). No installation is needed. The suite covers configuration, routing helpers, legality, trail difficulty, terrain warnings, elevation chart, playback, itinerary snapshot/validation, turn cues and TCX export, i18n and more.
 
 A minimal manual checklist is also useful after changes:
 
 1. Generate a loop on a real area; check all 5 sections, profile and map.
 2. Toggle **Show on profile** for terrain warnings and inspect bands/tooltip.
-3. Save an itinerary, reload the page, open the `.tproute.json` offline and verify sections/profile/static map.
-4. Download PNG, GPX and KML; open the GPX/KML in a compatible app.
+3. Save an itinerary, reload the page, open the `.tproute.json` offline and verify sections/profile/static map and TCX export.
+4. Download PNG, GPX, KML and TCX; check the turn cues and open the GPX/TCX in compatible apps.
 
 ## Project structure
 
@@ -162,7 +164,7 @@ A minimal manual checklist is also useful after changes:
 Trackable_Path/
 ├─ index.html                  app shell, form, guide and output sections
 ├─ css/styles.css              light/dark UI styles
-├─ js/                         config, i18n, providers, planner, report, chart, map, itinerary file, app
+├─ js/                         config, i18n, providers, planner, report, chart, map, turn cues/TCX, itinerary file, app
 ├─ Logo/                       active logo assets only
 ├─ vendor/leaflet/             local Leaflet 1.9.4 distribution + license
 ├─ dati/bici_personalizzata.js default custom-bike file (null)
@@ -182,6 +184,7 @@ Trackable_Path/
 - Route generation depends on public services and OpenStreetMap data; results can vary and may be unavailable during outages or rate limits.
 - The legality filter is a safety aid based on tags returned by routing services; it cannot detect every local restriction or temporary closure.
 - Terrain warnings and trail-difficulty data depend on OpenStreetMap tagging completeness. Inspect the route and verify on site.
+- Turn cues depend on Valhalla `trace_route` and OpenStreetMap data; when unavailable, cues are derived approximately from track geometry without street names. TCX course support and behaviour vary by app/device; trackable-path cannot guarantee turn-by-turn prompts in every app.
 - Saved `.tproute.json` files are snapshots and are not recalculated; do not rely on them as current navigation data.
 - The app has no native installer/executable: the launchers simply open the local web app in a browser. Windows SmartScreen may warn about downloaded `.bat`/`.sh` files from the internet; inspect the short scripts or choose "Run anyway"/equivalent after verifying the release hash.
 - macOS/Safari and Linux Chrome/Chromium have not been explicitly tested.

@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.40.2 – grafico del profilo altimetrico
+   Trackable Path v1.41.0 – grafico del profilo altimetrico
    SVG interattivo: distanza (km) sull'asse X, quota (m) sull'asse Y,
    waypoint evidenziati, tooltip con km / quota / pendenza / località,
    tratti di massima pendenza (bande + badge grandi + legenda, % e gradi),

@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.40.2 – internazionalizzazione (EN default, IT)
+   Trackable Path v1.41.0 – internazionalizzazione (EN default, IT)
    Dizionario unico: ogni modulo registra le proprie chiavi con TP.I18N.add().
    - lingua salvata in localStorage['tp-lang'] ('en' | 'it'), default 'en'
    - indipendente dalle unità di misura e dal tema (nessuna chiave condivisa)
@@ -210,8 +210,8 @@
     'output.aria': { en: 'Route result', it: 'Risultato dell\'itinerario' },
     'empty.title': { en: 'Your itinerary will appear here', it: 'Qui nascerà il tuo itinerario' },
     'empty.textHtml': {
-      en: 'Set your ride details and press <strong>Generate route</strong>: you\'ll get a description, main waypoints, surface and difficulty with an interactive elevation profile, interactive map, GPX and KML tracks.',
-      it: 'Imposta i dati del giro e premi <strong>Genera itinerario</strong>: otterrai descrizione, passaggi principali, fondo e difficoltà con profilo altimetrico interattivo, mappa interattiva, traccia GPX e KML.'
+      en: 'Set your ride details and press <strong>Generate route</strong>: you\'ll get a description, main waypoints, surface and difficulty with an interactive elevation profile, interactive map, GPX, KML and TCX tracks.',
+      it: 'Imposta i dati del giro e premi <strong>Genera itinerario</strong>: otterrai descrizione, passaggi principali, fondo e difficoltà con profilo altimetrico interattivo, mappa interattiva, traccia GPX, KML e TCX.'
     },
     'empty.pillsAria': { en: 'What you get', it: 'Cosa ottieni' },
     'empty.pill.desc': { en: 'Description', it: 'Descrizione' },
@@ -219,17 +219,17 @@
     'empty.pill.surface': { en: 'Surface & difficulty', it: 'Fondo e difficoltà' },
     'empty.pill.chart': { en: 'Elevation profile', it: 'Grafico altimetrico' },
     'empty.pill.map': { en: 'Interactive map (+ PNG)', it: 'Mappa interattiva (+ PNG)' },
-    'empty.pill.gpx': { en: 'GPX and KML', it: 'GPX e KML' },
+    'empty.pill.gpx': { en: 'GPX, KML and TCX', it: 'GPX, KML e TCX' },
     'empty.pill.track': { en: 'GPX track every 10 m', it: 'Traccia GPX ogni 10 m' },
     'empty.pill.ride': { en: 'Loop or One way', it: 'Anello o Solo andata' },
     'report.sec1': { en: 'Route description', it: 'Descrizione del giro' },
     'report.sec2': { en: 'Main waypoints', it: 'Passaggi principali' },
     'report.sec3': { en: 'Surface and difficulty', it: 'Tipo di fondo e difficoltà' },
     'report.sec4': { en: 'Route map', it: 'Mappa del percorso' },
-    'report.sec5': { en: 'GPX and KML track', it: 'Traccia GPX e KML' },
+    'report.sec5': { en: 'GPX, KML and TCX tracks', it: 'Tracce GPX, KML e TCX' },
     'footer.credits': {
-      en: 'Trackable Path v1.40.2 · Map data © OpenStreetMap contributors and providers shown on the map · Routes: BRouter · Distances: OSRM · Places: Nominatim, Open-Meteo, Photon, BigDataCloud · Interactive map: Leaflet',
-      it: 'Trackable Path v1.40.2 · Dati mappa © OpenStreetMap contributors e fornitori indicati sulla mappa · Percorsi: BRouter · Distanze: OSRM · Luoghi: Nominatim, Open-Meteo, Photon, BigDataCloud · Mappa interattiva: Leaflet'
+      en: 'Trackable Path v1.41.0 · Map data © OpenStreetMap contributors and providers shown on the map · Routes: BRouter · Distances: OSRM · Turn cues: Valhalla · Places: Nominatim, Open-Meteo, Photon, BigDataCloud · Interactive map: Leaflet',
+      it: 'Trackable Path v1.41.0 · Dati mappa © OpenStreetMap contributors e fornitori indicati sulla mappa · Percorsi: BRouter · Distanze: OSRM · Indicazioni: Valhalla · Luoghi: Nominatim, Open-Meteo, Photon, BigDataCloud · Mappa interattiva: Leaflet'
     },
     'footer.support': { en: 'Support the project:', it: 'Sostieni il progetto:' },
     'footer.btc': { en: 'Bitcoin (BTC):', it: 'Bitcoin (BTC):' },
@@ -238,7 +238,7 @@
     'footer.copyLn': { en: 'Copy Lightning address', it: 'Copia indirizzo Lightning' },
     'footer.copied': { en: 'Copied to clipboard', it: 'Copiato negli appunti' },
     'footer.copyFailed': { en: 'Copy failed: address selected, press Ctrl+C', it: 'Copia non riuscita: indirizzo selezionato, premi Ctrl+C' },
-    'guide.eyebrow': { en: 'Quick guide · v1.40.2', it: 'Guida rapida · v1.40.2' },
+    'guide.eyebrow': { en: 'Quick guide · v1.41.0', it: 'Guida rapida · v1.41.0' },
     'guide.title': { en: 'How to use Trackable Path', it: 'Come usare Trackable Path' },
     'guide.close': { en: 'Close the guide', it: 'Chiudi la guida' },
     'guide.ok': { en: 'Got it', it: 'Ho capito' }

@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.40.2 – servizi online
+   Trackable Path v1.41.0 – servizi online
    Ricerca luoghi: Nominatim (indirizzi/zone), Open-Meteo (località),
    Photon (riserva e suggerimenti), BigDataCloud (nomi in reverse).
    Percorsi: BRouter · Matrice distanze: OSRM · Quote appoggi: Valhalla.
@@ -851,6 +851,28 @@
       valhallaHeightCache.set(key, out.slice());
       return out;
     });
+  }
+
+  /* ============================================================
+     VALHALLA – indicazioni di svolta lungo la traccia finale (v1.41.0)
+     Restituisce la risposta trace_route (trip.legs[].maneuvers + shape)
+     senza mai ricalcolare il percorso scelto da Trackable Path.
+     ============================================================ */
+  async function valhallaTraceRoute(points, lang) {
+    if (!Array.isArray(points) || points.length < 2) return null;
+    var body = JSON.stringify({
+      shape: points.map(function (p) { return { lat: p.lat, lon: p.lon }; }),
+      costing: 'bicycle',
+      shape_match: 'map_snap',
+      filters: { attributes: ['edge.names', 'edge.way_id', 'shape'], action: 'include' },
+      directions_options: { units: 'kilometers', language: lang === 'it' ? 'it-IT' : 'en-US' }
+    });
+    var data = await request(C.services.valhallaBase + '/trace_route', {
+      provider: 'Valhalla', method: 'POST',
+      timeout: C.timing.valhallaTraceTimeout || 15000, retries: 0,
+      headers: { 'Content-Type': 'application/json' }, body: body
+    });
+    return (data && data.trip) ? data : null;
   }
 
   /* ============================================================
@@ -1806,7 +1828,7 @@
       resolveZonesDetailed: resolveZonesDetailed
     },
     OSRM: { table: osrmTable },
-    Valhalla: { height: valhallaHeight, waySegments: valhallaWaySegments },
+    Valhalla: { height: valhallaHeight, waySegments: valhallaWaySegments, traceRoute: valhallaTraceRoute },
     OSM: {
       mtbScale: osmMtbScaleForWays,
       wayTags: osmWayTagsForWays,

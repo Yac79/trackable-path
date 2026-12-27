@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.40.2 – configurazione
+   Trackable Path v1.41.0 – configurazione
    Endpoint, profili bici, bici personalizzata, fasce di difficoltà, pesi.
    ============================================================ */
 (function () {
@@ -8,7 +8,7 @@
   window.TP = window.TP || {};
 
   TP.CONFIG = {
-    version: '1.40.2',
+    version: '1.41.0',
     appName: 'Trackable Path',
     author: { name: 'Ya³c', github: 'https://github.com/Yac79' },
     btcAddress: 'bc1qegh76fj6e7jew4vuvt2ga0ugmu3yzqmtxjuxnk',
@@ -54,6 +54,7 @@
       osrmInterval: 200,
       osrmTimeout: 25000,
       valhallaTimeout: 12000,
+      valhallaTraceTimeout: 15000,     // v1.41.0 – indicazioni di svolta (trace_route) sulla traccia finale
       osmInterval: 250,               // v1.22.0 – spaziatura richieste tag OSM (solo fallback MTB)
       osmTimeout: 8000,               // v1.22.0 – timeout richiesta tag OSM
       retries: 2,

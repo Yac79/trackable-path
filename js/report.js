@@ -1,6 +1,6 @@
 /* ============================================================
-   Trackable Path v1.40.2 – testi e struttura delle 5 sezioni di output
-   1. Descrizione  2. Passaggi  3. Fondo e difficoltà  4. Mappa  5. Traccia GPX e KML
+   Trackable Path v1.41.0 – testi e struttura delle 5 sezioni di output
+   1. Descrizione  2. Passaggi  3. Fondo e difficoltà  4. Mappa  5. Tracce GPX, KML e TCX
    ============================================================ */
 (function () {
   'use strict';
@@ -42,6 +42,18 @@
       'rep.dl.gpx': { en: 'Download GPX', it: 'Scarica GPX' },
       'rep.dl.kml': { en: 'Download KML (Google My Maps)', it: 'Scarica KML (Google My Maps)' },
       'rep.dl.kmlFull': { en: 'Download full KML', it: 'Scarica KML completo' },
+      'rep.dl.tcx': { en: 'Download TCX course', it: 'Scarica corso TCX' },
+      'rep.dl.tcxTitle': {
+        en: 'Download a TCX course with turn-by-turn course points for Garmin devices and compatible apps',
+        it: 'Scarica un corso TCX con indicazioni di svolta per dispositivi Garmin e app compatibili'
+      },
+      'rep.tcx.meta': { en: 'TCX course · {cues} turn cues with street names · about {kb} KB', it: 'Corso TCX · {cues} indicazioni di svolta con nomi strada · circa {kb} KB' },
+      'rep.tcx.metaGeometry': { en: 'TCX course · {cues} approximate cues from track geometry (street names not available) · about {kb} KB', it: 'Corso TCX · {cues} indicazioni approssimative dalla geometria (nomi strada non disponibili) · circa {kb} KB' },
+      'rep.tcx.metaNoCues': { en: 'TCX course · no turn cues · about {kb} KB', it: 'Corso TCX · nessuna indicazione · circa {kb} KB' },
+      'rep.tcx.note': {
+        en: 'TCX course: turn-by-turn course points for Garmin devices and compatible apps. GPX remains the universal track; apps without TCX support may follow the track or recalculate it. Always check the route on site.',
+        it: 'Corso TCX: punti di svolta per dispositivi Garmin e app compatibili. Il GPX resta la traccia universale; le app senza supporto TCX possono seguire la traccia o ricalcolarla. Verifica sempre il percorso sul posto.'
+      },
       'rep.dl.png': { en: 'Download PNG image', it: 'Scarica immagine PNG' },
       'rep.dl.pngTitle': { en: 'Download a PNG of the base map currently shown on the map (Relief, Satellite or Hybrid)', it: 'Scarica un PNG della mappa di base attualmente visualizzata (Rilievo, Satellite o Ibrida)' },
       'rep.scale.label': { en: 'Allowed S levels', it: 'Livelli S ammessi' },
@@ -453,6 +465,24 @@
     var note = result.rideType === 'point' && result.dest
       ? '<p class="inline-note">' + T('rep.gpx.notePoint', { ref: esc(result.ref.name), dest: esc(result.dest.name) }) + '</p>'
       : '<p class="inline-note">' + T('rep.gpx.noteLoop', { ref: esc(result.ref.name) }) + '</p>';
+    // v1.41.0 - corso TCX con punti di svolta (Garmin e app compatibili)
+    var tcxKb = Math.max(1, Math.round((files.tcxSizeBytes || 0) / 1024));
+    var cues = files.maneuverCount || 0;
+    var tcxMeta;
+    if (!cues) tcxMeta = T('rep.tcx.metaNoCues', { kb: G.fmtNum(tcxKb, 0) });
+    else if (files.maneuversSource === 'geometry') tcxMeta = T('rep.tcx.metaGeometry', { cues: G.fmtNum(cues, 0), kb: G.fmtNum(tcxKb, 0) });
+    else tcxMeta = T('rep.tcx.meta', { cues: G.fmtNum(cues, 0), kb: G.fmtNum(tcxKb, 0) });
+    var tcxRow = '<div class="file-row file-row-tcx">' +
+      '<div class="file-icon" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a3 3 0 0 1 3-3h6"/><path d="m11 3 3 3-3 3"/><path d="M19 5v10a3 3 0 0 1-3 3h-6"/><path d="m13 21-3-3 3-3"/></svg>' +
+      '</div>' +
+      '<div class="file-info">' +
+        '<div class="file-name">' + esc(files.tcxName || '') + '</div>' +
+        '<div class="file-meta">' + esc(tcxMeta) + '</div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-outline btn-download" id="btnTcx" title="' + esc(T('rep.dl.tcxTitle')) + '" aria-label="' + esc(T('rep.dl.tcxTitle')) + '">' + esc(T('rep.dl.tcx')) + '</button>' +
+    '</div>' +
+    '<p class="inline-note inline-note-tcx">' + T('rep.tcx.note') + '</p>';
     // v1.40.0 - salvataggio/apertura locale dell'itinerario anche dalla sezione 5
     var localBox = '<div class="itinerary-io itinerary-io-output" id="itineraryIoOut">' +
       '<div class="itinerary-io-head"><span class="itinerary-io-title">' + esc(T('itinerary.boxTitle')) + '</span>' +
@@ -464,7 +494,7 @@
       '<p class="itinerary-io-feedback" data-itinerary-feedback role="status" aria-live="polite"></p>' +
       '<p class="itinerary-io-note">' + esc(T('itinerary.boxNote')) + '</p>' +
     '</div>';
-    return gpxRow + kmlRow + note + localBox;
+    return gpxRow + kmlRow + tcxRow + note + localBox;
   }
 
   /* ---------- 4. Mappa ---------- */

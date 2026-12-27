@@ -42,7 +42,8 @@ OSRM / routing.openstreetmap.de
   https://routing.openstreetmap.de/
 
 Valhalla / valhalla1.openstreetmap.de
-  Elevation and backup routing attributes / way IDs.
+  Elevation, backup routing attributes / way IDs and turn-by-turn cues
+  along the final track (trace_route).
   https://valhalla1.openstreetmap.de/
 
 Nominatim

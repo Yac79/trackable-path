@@ -1043,9 +1043,9 @@
     // Etichette localizzate del tasto Home e pill aggiornate dello stato vuoto
     I.setLang('it', { reload: false });
     ok('v1.12: etichetta Home IT', I.t('nav.home') === 'Torna alla schermata iniziale', I.t('nav.home'));
-    ok('v1.12: pill home aggiornate IT (mappa interattiva, GPX e KML)', I.t('empty.pill.map') === 'Mappa interattiva (+ PNG)' && I.t('empty.pill.gpx') === 'GPX e KML' && I.t('empty.pill.desc') === 'Descrizione' && I.t('empty.pill.chart') === 'Grafico altimetrico' && I.t('empty.pill.ride') === 'Anello o Solo andata' && !I.has('empty.pill.png'), I.t('empty.pill.map') + ' | ' + I.t('empty.pill.gpx'));
+    ok('v1.12: pill home aggiornate IT (mappa interattiva, GPX, KML e TCX)', I.t('empty.pill.map') === 'Mappa interattiva (+ PNG)' && I.t('empty.pill.gpx') === 'GPX, KML e TCX' && I.t('empty.pill.desc') === 'Descrizione' && I.t('empty.pill.chart') === 'Grafico altimetrico' && I.t('empty.pill.ride') === 'Anello o Solo andata' && !I.has('empty.pill.png'), I.t('empty.pill.map') + ' | ' + I.t('empty.pill.gpx'));
     I.setLang('en', { reload: false });
-    ok('v1.12: etichetta Home EN e pill home aggiornate EN', I.t('nav.home') === 'Back to start' && I.t('empty.pill.map') === 'Interactive map (+ PNG)' && I.t('empty.pill.gpx') === 'GPX and KML' && I.t('empty.pill.wps') === 'Waypoints every 5–10 km' && I.t('empty.pill.surface') === 'Surface & difficulty', I.t('nav.home') + ' | ' + I.t('empty.pill.map') + ' | ' + I.t('empty.pill.gpx'));
+    ok('v1.12: etichetta Home EN e pill home aggiornate EN', I.t('nav.home') === 'Back to start' && I.t('empty.pill.map') === 'Interactive map (+ PNG)' && I.t('empty.pill.gpx') === 'GPX, KML and TCX' && I.t('empty.pill.wps') === 'Waypoints every 5–10 km' && I.t('empty.pill.surface') === 'Surface & difficulty', I.t('nav.home') + ' | ' + I.t('empty.pill.map') + ' | ' + I.t('empty.pill.gpx'));
 
     // Hint distanza e difficoltà nelle quattro combinazioni lingua/unità
     I.setLang('it', { reload: false });
@@ -2342,8 +2342,8 @@
       JSON.stringify(nr({ serviceUnavailable: true }, 0, delays)));
   })();
 
-  section('v1.1/v1.2/v1.3/v1.4/v1.5/v1.6/v1.7/v1.8/v1.9/v1.9.1/v1.9.2/v1.10/v1.11/v1.12/v1.13/v1.14/v1.15/v1.16/v1.17/v1.17.1/v1.18/v1.18.1/v1.18.2/v1.18.3/v1.19.0/v1.19.1/v1.20.0/v1.20.1/v1.21.0/v1.22.0/v1.22.1/v1.23.0/v1.24.0/v1.25.0/v1.26.0/v1.26.1/v1.27.0/v1.28.0/v1.28.1/v1.29.0/v1.29.1/v1.29.2/v1.30.0/v1.31.0/v1.32.0/v1.33.0/v1.34.0/v1.35.0/v1.36.0/v1.37.0/v1.37.1/v1.38.0/v1.39.0/v1.39.1/v1.40.0/v1.40.1/v1.40.2 - Configurazione, crediti e donazioni');
-  ok('versione 1.40.2', C.version === '1.40.2', C.version);
+  section('v1.1/v1.2/v1.3/v1.4/v1.5/v1.6/v1.7/v1.8/v1.9/v1.9.1/v1.9.2/v1.10/v1.11/v1.12/v1.13/v1.14/v1.15/v1.16/v1.17/v1.17.1/v1.18/v1.18.1/v1.18.2/v1.18.3/v1.19.0/v1.19.1/v1.20.0/v1.20.1/v1.21.0/v1.22.0/v1.22.1/v1.23.0/v1.24.0/v1.25.0/v1.26.0/v1.26.1/v1.27.0/v1.28.0/v1.28.1/v1.29.0/v1.29.1/v1.29.2/v1.30.0/v1.31.0/v1.32.0/v1.33.0/v1.34.0/v1.35.0/v1.36.0/v1.37.0/v1.37.1/v1.38.0/v1.39.0/v1.39.1/v1.40.0/v1.40.1/v1.40.2/v1.41.0 - Configurazione, crediti e donazioni');
+  ok('versione 1.41.0', C.version === '1.41.0', C.version);
   ok('configurazione compatibilità presente', C.feasibility && C.feasibility.roadFactor === 1.15);
   ok('sorgenti tile con URL Leaflet', C.tileSources.every(function (t) { return typeof t.leafletUrl === 'string' && t.leafletUrl.indexOf('{z}') >= 0; }));
   ok('TP.MapView disponibile (render, destroy, getMap)', !!(window.TP.MapView && typeof TP.MapView.render === 'function' && typeof TP.MapView.destroy === 'function' && typeof TP.MapView.getMap === 'function'));
@@ -4103,7 +4103,7 @@
     var snapOpts = { map: mapOpts(), savedAt: '2026-12-24T10:00:00.000Z', form: { customBikeName: '', customBikePct: '' } };
     var snapObj = IF.buildSnapshot(base, snapOpts);
     ok('v1.40.0 snapshot: formato/versione/data, punti compatti, mappa PNG e wayTags inclusi',
-      snapObj.format === IF.FORMAT && snapObj.schemaVersion === 1 && snapObj.appVersion === TP.CONFIG.version &&
+      snapObj.format === IF.FORMAT && snapObj.schemaVersion === 2 && snapObj.appVersion === TP.CONFIG.version &&
       snapObj.savedAt === '2026-12-24T10:00:00.000Z' && !!snapObj.disclaimer &&
       Array.isArray(snapObj.route.points) && snapObj.route.points.length === 101 && Array.isArray(snapObj.route.points[0]) && snapObj.route.points[0].length === 4 &&
       snapObj.map.dataUrl === PNG && snapObj.map.width === 1400 && snapObj.map.attribution === 'OSM test' &&
@@ -4113,7 +4113,7 @@
     var text = JSON.stringify(snapObj);
     var parsed = IF.parse(text);
     ok('v1.40.0 parse: round-trip di input, punti, passaggi, terreno, scala S, editRes e mappa',
-      parsed.format === IF.FORMAT && parsed.schemaVersion === 1 && parsed.savedAt === '2026-12-24T10:00:00.000Z' &&
+      parsed.format === IF.FORMAT && parsed.schemaVersion === 2 && parsed.savedAt === '2026-12-24T10:00:00.000Z' &&
       parsed.input.bikeType === 'gravel' && parsed.input.distanceKm === 60 && parsed.input.techScaleAllowed.length === 2 &&
       parsed.route.points.length === 101 && Math.abs(parsed.route.points[100].d - 1000) < 0.01 && Math.abs(parsed.route.points[50].lat - base.route.points10m[50].lat) < 1e-7 &&
       parsed.route.waypoints.length === 3 && parsed.route.waypoints[1].name === 'Passaggio' && parsed.route.waypoints[1].zone === 'Zona Test' &&
@@ -4188,7 +4188,7 @@
     ok('v1.40.0 validazione: JSON corrotto, formato errato, versione futura, dati mancanti',
       failCode('{non-json') === 'invalid' && failCode('null') === 'invalid' && failCode('{}') === 'format' &&
       failCode(mod(function (c) { c.format = 'altro'; })) === 'format' &&
-      failCode(mod(function (c) { c.schemaVersion = 2; })) === 'newer' &&
+      failCode(mod(function (c) { c.schemaVersion = 3; })) === 'newer' &&
       failCode(mod(function (c) { c.schemaVersion = 0; })) === 'format' &&
       failCode(mod(function (c) { delete c.savedAt; })) === 'missing' &&
       failCode(mod(function (c) { delete c.route; })) === 'missing' &&
@@ -4224,6 +4224,52 @@
     ok('v1.40.0 chiavi i18n EN/IT del file itinerario presenti e non vuote',
       itKeys.every(function (k) { var d = TP.I18N._dict[k]; return d && typeof d.en === 'string' && d.en.length > 0 && typeof d.it === 'string' && d.it.length > 0; }),
       itKeys.filter(function (k) { var d = TP.I18N._dict[k]; return !(d && d.en && d.it); }).join(', '));
+
+    // v1.41.0 – schema 2: manovre di svolta nel file itinerario, compatibilità con schema 1
+    var turnBase = makeSample();
+    turnBase.route.maneuvers = [
+      { d: 0, lat: turnBase.route.points10m[0].lat, lon: turnBase.route.points10m[0].lon, type: 'start', street: 'Via Partenza', exit: null },
+      { d: 0.5, lat: turnBase.route.points10m[50].lat, lon: turnBase.route.points10m[50].lon, type: 'right', street: 'Via Destra', exit: null },
+      { d: 0.8, lat: turnBase.route.points10m[80].lat, lon: turnBase.route.points10m[80].lon, type: 'roundabout', street: 'Via Rotonda', exit: 2 },
+      { d: 1, lat: turnBase.route.points10m[100].lat, lon: turnBase.route.points10m[100].lon, type: 'finish', street: '', exit: null }
+    ];
+    turnBase.route.maneuversSource = 'valhalla';
+    var turnSnap = IF.buildSnapshot(turnBase, snapOpts);
+    var turnText = JSON.stringify(turnSnap);
+    var turnParsed = IF.parse(turnText);
+    var turnLoaded = IF.load(turnText);
+    ok('v1.41.0 schema 2: manovre e fonte salvate e ripristinate nel file itinerario',
+      turnSnap.schemaVersion === 2 && turnSnap.route.maneuvers.length === 4 && turnSnap.route.maneuversSource === 'valhalla' &&
+      turnParsed.route.maneuvers.length === 4 && turnParsed.route.maneuvers[1].type === 'right' && turnParsed.route.maneuvers[1].street === 'Via Destra' &&
+      turnParsed.route.maneuvers[2].type === 'roundabout' && turnParsed.route.maneuvers[2].exit === 2 &&
+      turnLoaded.result.route.maneuvers.length === 4 && turnLoaded.result.route.maneuversSource === 'valhalla' &&
+      turnLoaded.result._importedSnapshot.schemaVersion === 2,
+      JSON.stringify({ n: turnSnap.route.maneuvers && turnSnap.route.maneuvers.length, src: turnSnap.route.maneuversSource }));
+
+    var oldObj = JSON.parse(turnText);
+    oldObj.schemaVersion = 1;
+    delete oldObj.route.maneuvers;
+    delete oldObj.route.maneuversSource;
+    var oldText = JSON.stringify(oldObj);
+    var oldParsed = IF.parse(oldText);
+    var oldLoaded = IF.load(oldText);
+    var origFetchOld = window.fetch;
+    var oldFetchCalls = 0;
+    window.fetch = function () { oldFetchCalls++; return Promise.reject(new Error('rete non disponibile')); };
+    var oldCues;
+    try { oldCues = TP.TurnCues.ensureOffline(oldLoaded.result); } finally { window.fetch = origFetchOld; }
+    ok('v1.41.0 schema 1: file precedente ancora accettato, manovre ricavate dalla geometria offline senza rete',
+      oldParsed.schemaVersion === 1 && oldParsed.route.maneuvers.length === 0 && oldLoaded.result._importedSnapshot.schemaVersion === 1 &&
+      oldFetchCalls === 0 && oldCues.length >= 2 && oldLoaded.result.route.maneuversSource === 'geometry' &&
+      oldCues[0].type === 'start' && oldCues[oldCues.length - 1].type === 'finish',
+      JSON.stringify({ cues: oldCues.length, src: oldLoaded.result.route.maneuversSource, fetch: oldFetchCalls }));
+
+    ok('v1.41.0 schema 2: manovre non valide rifiutate con errore chiaro',
+      failCode(mod(function (c) { c.route.maneuvers = 'x'; })) === 'missing' &&
+      failCode(mod(function (c) { c.route.maneuvers = [{ d: 0, lat: 45.3, lon: 11.4, type: 'fly', street: '', exit: null }]; })) === 'missing' &&
+      failCode(mod(function (c) { c.route.maneuvers = [{ d: 'x', lat: 45.3, lon: 11.4, type: 'left', street: '', exit: null }]; })) === 'missing' &&
+      failCode(mod(function (c) { c.route.maneuvers = [{ d: 0.2, lat: 200, lon: 11.4, type: 'left', street: '', exit: null }]; })) === 'missing' &&
+      failCode(mod(function (c) { c.route.maneuvers = [{ d: 0.2, lat: 45.3, lon: 11.4, type: 'left', street: '', exit: 99 }]; })) === 'missing');
     PR._resetSessionCache();
   })();
 
@@ -4261,6 +4307,248 @@
     }
   }
 
+  /* ---------- v1.41.0: indicazioni di svolta e corso TCX ---------- */
+  section('v1.41.0 - Indicazioni di svolta, fallback geometrico e corso TCX');
+  (function () {
+    var TC = TP.TurnCues;
+    var lat0 = 45.3, lon0 = 11.4;
+    var stepLat = 10 / 111195;
+    var stepLon = 10 / (111195 * Math.cos(G.toRad(lat0)));
+    var pts = [];
+    for (var i = 0; i <= 100; i++) pts.push({ lat: lat0 + i * stepLat, lon: lon0, ele: 100 + i * 0.1, d: i * 10 });
+    for (var j = 1; j <= 100; j++) pts.push({ lat: lat0 + 100 * stepLat, lon: lon0 + j * stepLon, ele: 110 + j * 0.1, d: 1000 + j * 10 });
+    var wps = [
+      { seq: 1, kind: 'start', km: 0, lat: pts[0].lat, lon: pts[0].lon, ele: 100, name: 'Cologna Veneta', zone: null },
+      { seq: 2, kind: 'end', km: 2, lat: pts[200].lat, lon: pts[200].lon, ele: 120, name: 'Cologna Veneta', zone: null }
+    ];
+    var turnResult = {
+      rideType: 'loop',
+      ref: { name: 'Cologna Veneta' }, profile: { label: 'Gravel' }, input: { rideType: 'loop' },
+      route: { km: 2.0, durationMin: 8, dPlus: 12, directionLabel: 'orario', points10m: pts, waypoints: wps }
+    };
+
+    var dec = TC._decodePolyline6('_q{kuA_sxvTo}@_|Bn}@~{B');
+    ok('v1.41.0 polyline Valhalla: decodifica 3 punti a 6 decimali',
+      dec.length === 3 && approx(dec[0].lat, 45.3, 1e-6) && approx(dec[0].lon, 11.4, 1e-6) &&
+      approx(dec[1].lat, 45.301, 1e-6) && approx(dec[1].lon, 11.402, 1e-6) &&
+      approx(dec[2].lat, 45.3, 1e-6) && approx(dec[2].lon, 11.4, 1e-6),
+      JSON.stringify(dec[1]));
+
+    var rd = TC._routeData(turnResult);
+    ok('v1.41.0 dati percorso: 201 punti, 2 km normalizzati, proiezione coerente',
+      rd && rd.pts.length === 201 && approx(rd.totalKm, 2.0, 1e-6) &&
+      Math.abs(TC._projectKm(pts[100].lat, pts[100].lon, rd) - 1.0) < 0.03 &&
+      TC._sampleForTrace(rd).length >= 2 && TC._sampleForTrace(rd)[0].lat === pts[0].lat,
+      rd ? ('total ' + rd.totalKm.toFixed(3) + ' sample ' + TC._sampleForTrace(rd).length) : 'no rd');
+
+    var geo = TC.fromGeometry(turnResult);
+    var geoRights = geo.filter(function (m) { return m.type === 'right'; });
+    ok('v1.41.0 fallback geometrico: start, svolta a destra a ~1 km e finish',
+      geo.length >= 3 && geo[0].type === 'start' && geo[geo.length - 1].type === 'finish' &&
+      geoRights.length >= 1 && Math.abs(geoRights[0].d - 1.0) < 0.08 &&
+      geo.every(function (m) { return m.street === '' && m.exit === null; }),
+      JSON.stringify(geo.map(function (m) { return m.type + '@' + m.d.toFixed(2); })));
+
+    var origFetch = window.fetch;
+    var fetchCalls = 0;
+    window.fetch = function () { fetchCalls++; return Promise.reject(new Error('rete non disponibile')); };
+    var offCues;
+    try { offCues = TC.ensureOffline(turnResult, { recompute: true }); } finally { window.fetch = origFetch; }
+    ok('v1.41.0 ensureOffline: geometria, fonte geometry e nessuna richiesta di rete',
+      fetchCalls === 0 && offCues.length === geo.length && turnResult.route.maneuversSource === 'geometry' &&
+      turnResult.route.maneuvers === offCues && offCues[0].type === 'start' && offCues[offCues.length - 1].type === 'finish',
+      JSON.stringify({ cues: offCues.length, fetch: fetchCalls }));
+
+    var fakeTrace = { trip: { legs: [{ shape: '', maneuvers: [
+      { type: 1, street_names: ['Via Partenza'], length: 0.2, begin_shape_index: 0 },
+      { type: 10, street_names: ['Via Verdi', 'SP1'], length: 0.5, begin_shape_index: 1 },
+      { type: 8, street_names: ['Via Verdi'], length: 0.1, begin_shape_index: 2 },
+      { type: 26, street_names: ['Via Rotonda'], roundabout_exit_count: 2, roundabout_exit_street_names: ['Via Uscita'], length: 0.2, begin_shape_index: 3 },
+      { type: 27, street_names: ['Via Uscita'], length: 0.1, begin_shape_index: 4 },
+      { type: 16, street_names: null, length: 0.5, begin_shape_index: 5 },
+      { type: 4, street_names: ['Via Fine'], length: 0, begin_shape_index: 6 }
+    ] }] } };
+    var vc = TC.fromValhalla(fakeTrace, rd);
+    ok('v1.41.0 Valhalla: mappa tipi, nomi strada, rotonda con uscita, scarta continue/exit ridondante',
+      vc.length === 5 && vc[0].type === 'start' && vc[0].street === 'Via Partenza' &&
+      vc[1].type === 'right' && vc[1].d === 0.2 && vc[1].street === 'Via Verdi (SP1)' &&
+      vc[2].type === 'roundabout' && vc[2].d === 0.8 && vc[2].exit === 2 && vc[2].street === 'Via Uscita' &&
+      vc[3].type === 'slight-left' && vc[3].d === 1.1 && vc[3].street === '' &&
+      vc[4].type === 'finish' && vc[4].d === 2.0 && vc[4].street === '',
+      JSON.stringify(vc.map(function (m) { return m.type + '@' + m.d + ':' + m.street; })));
+
+    turnResult.route.maneuvers = vc;
+    turnResult.route.maneuversSource = 'valhalla';
+    var kept = TC.ensureOffline(turnResult);
+    ok('v1.41.0 ensureOffline: manovre salvate (schema 2) riutilizzate senza ricalcolo',
+      kept.length === 5 && kept[1].street === 'Via Verdi (SP1)' && turnResult.route.maneuversSource === 'valhalla');
+
+    var oldLang = TP.I18N.getLang();
+    TP.I18N.setLang('it', { reload: false });
+    var itRight = TC.instruction({ type: 'right', street: 'Via Roma', exit: null });
+    var itRound = TC.instruction({ type: 'roundabout', street: 'Via Uscita', exit: 2 });
+    TP.I18N.setLang('en', { reload: false });
+    var enRight = TC.instruction({ type: 'right', street: 'Via Roma', exit: null });
+    var enStart = TC.instruction({ type: 'start', street: 'Via Partenza', exit: null });
+    TP.I18N.setLang(oldLang, { reload: false });
+    ok('v1.41.0 istruzioni localizzate IT/EN con nomi strada e rotonda',
+      itRight === 'Svolta a destra su Via Roma' && /uscita 2/.test(itRound) && /Via Uscita/.test(itRound) &&
+      enRight === 'Turn right onto Via Roma' && enStart === 'Start on Via Partenza',
+      itRight + ' | ' + enRight + ' | ' + itRound);
+
+    TP.I18N.setLang('it', { reload: false });
+    var tcx = TC.buildTcx(turnResult, { startTime: '2026-12-27T10:00:00Z' });
+    TP.I18N.setLang('en', { reload: false });
+    var tcxEn = TC.buildTcx(turnResult, { startTime: '2026-12-27T10:00:00Z' });
+    TP.I18N.setLang('it', { reload: false });
+    var xdoc = new DOMParser().parseFromString(tcx, 'application/xml');
+    var tns = 'http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2';
+    ok('v1.41.0 TCX: XML ben formato e namespace TrainingCenterDatabase v2',
+      !xdoc.querySelector('parsererror') && xdoc.documentElement.namespaceURI === tns &&
+      xdoc.getElementsByTagNameNS(tns, 'Courses').length === 1 && xdoc.getElementsByTagNameNS(tns, 'Course').length === 1,
+      (xdoc.querySelector('parsererror') || {}).textContent || '');
+    var course = xdoc.getElementsByTagNameNS(tns, 'Course')[0];
+    var cname = course.getElementsByTagNameNS(tns, 'Name')[0].textContent;
+    var laps = course.getElementsByTagNameNS(tns, 'Lap');
+    var trkpts = course.getElementsByTagNameNS(tns, 'Trackpoint');
+    var cpEls = course.getElementsByTagNameNS(tns, 'CoursePoint');
+    var firstTp = trkpts[0].getElementsByTagNameNS(tns, 'Time')[0].textContent;
+    var lastTp = trkpts[trkpts.length - 1].getElementsByTagNameNS(tns, 'Time')[0].textContent;
+    var lastDist = parseFloat(trkpts[trkpts.length - 1].getElementsByTagNameNS(tns, 'DistanceMeters')[0].textContent);
+    ok('v1.41.0 TCX: nome corso <= 15 caratteri, Lap 480 s / 2000 m, 201 trackpoint con orari sintetici',
+      cname.length >= 1 && cname.length <= 15 && laps.length === 1 &&
+      approx(parseFloat(laps[0].getElementsByTagNameNS(tns, 'TotalTimeSeconds')[0].textContent), 480, 0.01) &&
+      approx(parseFloat(laps[0].getElementsByTagNameNS(tns, 'DistanceMeters')[0].textContent), 2000, 0.1) &&
+      trkpts.length === 201 && firstTp === '2026-12-27T10:00:00Z' && lastTp === '2026-12-27T10:08:00Z' &&
+      approx(lastDist, 2000, 0.1) && trkpts[0].getElementsByTagNameNS(tns, 'Position').length === 1 &&
+      trkpts[0].getElementsByTagNameNS(tns, 'AltitudeMeters').length === 1,
+      cname + ' | ' + trkpts.length + ' | ' + firstTp + ' -> ' + lastTp + ' | ' + lastDist);
+    var cpList = [];
+    var cpValid = true;
+    var allowedTypes = { Generic: 1, Left: 1, Right: 1, Straight: 1 };
+    for (var c = 0; c < cpEls.length; c++) {
+      var nm = cpEls[c].getElementsByTagNameNS(tns, 'Name')[0].textContent;
+      var pt = cpEls[c].getElementsByTagNameNS(tns, 'PointType')[0].textContent;
+      cpList.push({ name: nm, type: pt, notes: cpEls[c].getElementsByTagNameNS(tns, 'Notes')[0].textContent });
+      if (!(nm.length >= 1 && nm.length <= 10) || !allowedTypes[pt]) cpValid = false;
+    }
+    ok('v1.41.0 TCX: 5 CoursePoint (start, destra, rotonda, leggera sinistra, arrivo) con PointType e Notes',
+      cpEls.length === 5 && cpValid &&
+      cpList[0].type === 'Generic' && cpList[1].type === 'Right' && cpList[2].type === 'Generic' &&
+      cpList[3].type === 'Left' && cpList[4].type === 'Generic' &&
+      /Svolta a destra su Via Verdi \(SP1\)/.test(cpList[1].notes) &&
+      /uscita 2/.test(cpList[2].notes) && /Via Uscita/.test(cpList[2].notes) &&
+      /Arrivo a destinazione/.test(cpList[4].notes) &&
+      /Turn right onto Via Verdi \(SP1\)/.test(tcxEn) && /Turn right/.test(tcxEn),
+      JSON.stringify(cpList.map(function (x) { return x.name + ':' + x.type; })));
+
+    turnResult.route.maneuvers[1].street = 'Via <Roma> & "Test"';
+    var tcxEsc = TC.buildTcx(turnResult, { startTime: '2026-12-27T10:00:00Z' });
+    var exdoc = new DOMParser().parseFromString(tcxEsc, 'application/xml');
+    var enotes = exdoc.getElementsByTagNameNS(tns, 'CoursePoint')[1].getElementsByTagNameNS(tns, 'Notes')[0].textContent;
+    ok('v1.41.0 TCX: escape XML di nomi strada con caratteri speciali',
+      !exdoc.querySelector('parsererror') && enotes.indexOf('Via <Roma> & "Test"') >= 0 && tcxEsc.indexOf('&lt;Roma&gt;') >= 0, enotes);
+    turnResult.route.maneuvers[1].street = 'Via Verdi (SP1)';
+
+    ok('v1.41.0 TCX: nome file .tcx coerente con gli altri export',
+      TP.GPX.fileBaseName(turnResult, 'tcx') === 'TrackablePath_cologna-veneta_anello_2km_gravel.tcx',
+      TP.GPX.fileBaseName(turnResult, 'tcx'));
+
+    var tcxKeys = ['rep.dl.tcx', 'rep.dl.tcxTitle', 'rep.tcx.meta', 'rep.tcx.metaGeometry', 'rep.tcx.metaNoCues', 'rep.tcx.note',
+      'cue.start', 'cue.startOn', 'cue.finish', 'cue.left', 'cue.right', 'cue.slightLeft', 'cue.slightRight',
+      'cue.sharpLeft', 'cue.sharpRight', 'cue.uturn', 'cue.straight', 'cue.roundabout', 'cue.roundaboutExit', 'cue.onto', 'cue.toward'];
+    ok('v1.41.0 chiavi i18n EN/IT di corso TCX e indicazioni presenti e non vuote',
+      tcxKeys.every(function (k) { var d = TP.I18N._dict[k]; return d && typeof d.en === 'string' && d.en.length > 0 && typeof d.it === 'string' && d.it.length > 0; }),
+      tcxKeys.filter(function (k) { var d = TP.I18N._dict[k]; return !(d && d.en && d.it); }).join(', '));
+
+    var filesTcx = { gpxName: 'x.gpx', gpxSizeBytes: 100, kmlName: 'x.kml', kmlSizeBytes: 100, kmlFullName: 'x_full.kml', kmlFullSizeBytes: 100, kmlPoints: 2, kmlFullPoints: 201,
+      tcxName: 'x.tcx', tcxSizeBytes: 2048, maneuverCount: 5, maneuversSource: 'valhalla' };
+    var htmlTcx = TP.Report.htmlGPX(turnResult, filesTcx);
+    TP.I18N.setLang('en', { reload: false });
+    var htmlTcxEn = TP.Report.htmlGPX(turnResult, filesTcx);
+    var htmlTcxGeo = TP.Report.htmlGPX(turnResult, { gpxName: 'x.gpx', gpxSizeBytes: 100, kmlName: 'x.kml', kmlSizeBytes: 100, kmlFullName: 'x_full.kml', kmlFullSizeBytes: 100, kmlPoints: 2, kmlFullPoints: 201, tcxName: 'x.tcx', tcxSizeBytes: 2048, maneuverCount: 5, maneuversSource: 'geometry' });
+    TP.I18N.setLang('it', { reload: false });
+    ok('v1.41.0 sezione 5: riga TCX con pulsante, conteggio indicazioni e nota (IT/EN, fonte geometria)',
+      htmlTcx.indexOf('id="btnTcx"') >= 0 && htmlTcx.indexOf('x.tcx') >= 0 && /5 indicazioni/.test(htmlTcx) &&
+      /Scarica corso TCX/.test(htmlTcx) && htmlTcx.indexOf(TP.I18N.t('rep.tcx.note')) >= 0 &&
+      /Download TCX course/.test(htmlTcxEn) && /5 turn cues with street names/.test(htmlTcxEn) &&
+      /approximate cues/.test(htmlTcxGeo), '');
+  })();
+
+  async function runAsyncV1410() {
+    section('v1.41.0 - Provider Valhalla trace_route, ensure e fallback');
+    var V = TP.Providers.Valhalla, TC = TP.TurnCues;
+    var origTrace = V.traceRoute, origFetch = window.fetch;
+    function makeRes() {
+      var lat0 = 45.3, lon0 = 11.4;
+      var stepLat = 10 / 111195;
+      var stepLon = 10 / (111195 * Math.cos(TP.Geo.toRad(lat0)));
+      var pts = [];
+      for (var i = 0; i <= 100; i++) pts.push({ lat: lat0 + i * stepLat, lon: lon0, ele: 100 + i * 0.1, d: i * 10 });
+      for (var j = 1; j <= 100; j++) pts.push({ lat: lat0 + 100 * stepLat, lon: lon0 + j * stepLon, ele: 110 + j * 0.1, d: 1000 + j * 10 });
+      return { rideType: 'loop', ref: { name: 'Test' }, profile: { label: 'Gravel' }, input: { rideType: 'loop' },
+        route: { km: 2.0, durationMin: 8, dPlus: 10, points10m: pts, waypoints: [] } };
+    }
+    try {
+      var req = null;
+      window.fetch = async function (url, opts) {
+        req = { url: url, method: opts.method, headers: opts.headers, body: opts.body };
+        return { ok: true, status: 200, text: async function () { return JSON.stringify({ trip: { legs: [] } }); } };
+      };
+      var tr = await V.traceRoute([{ lat: 45.3, lon: 11.4 }, { lat: 45.31, lon: 11.41 }], 'en');
+      var body = req ? JSON.parse(req.body) : {};
+      window.fetch = origFetch;
+      ok('v1.41.0 provider Valhalla traceRoute: POST JSON su /trace_route, costing bicycle, map_snap, nessun ricalcolo',
+        !!req && req.url === TP.CONFIG.services.valhallaBase + '/trace_route' && req.method === 'POST' && !!tr && !!tr.trip &&
+        body.costing === 'bicycle' && body.shape_match === 'map_snap' && body.shape.length === 2 &&
+        body.directions_options && body.directions_options.units === 'kilometers',
+        req ? req.url : 'no request');
+
+      var calls = 0;
+      var fake = { trip: { legs: [{ shape: '', maneuvers: [
+        { type: 1, street_names: ['Via A'], length: 0.2 },
+        { type: 10, street_names: ['Via B'], length: 0.8 },
+        { type: 4, street_names: ['Via C'], length: 0 }
+      ] }] } };
+      V.traceRoute = async function () { calls++; return fake; };
+      var r1 = makeRes();
+      var cues1 = await TC.ensure(r1);
+      ok('v1.41.0 ensure: usa Valhalla trace_route, salva manovre e fonte valhalla',
+        calls === 1 && cues1.length === 3 && r1.route.maneuversSource === 'valhalla' &&
+        r1.route.maneuvers === cues1 && cues1[1].street === 'Via B' && cues1[2].type === 'finish',
+        JSON.stringify({ calls: calls, n: cues1.length, src: r1.route.maneuversSource }));
+
+      V.traceRoute = async function () { calls += 10; return fake; };
+      var beforeCalls = calls;
+      var cues1b = await TC.ensure(r1);
+      ok('v1.41.0 ensure: manovre Valhalla già presenti riutilizzate senza nuova chiamata',
+        calls === beforeCalls && cues1b.length === cues1.length && cues1b[1].street === 'Via B' && r1.route.maneuversSource === 'valhalla', calls + ' vs ' + beforeCalls);
+
+      V.traceRoute = async function () { throw new Error('servizio non disponibile'); };
+      var r2 = makeRes();
+      var cues2 = await TC.ensure(r2);
+      ok('v1.41.0 ensure: errore trace_route → fallback geometrico senza eccezioni',
+        r2.route.maneuversSource === 'geometry' && cues2.length >= 3 && cues2[0].type === 'start' &&
+        cues2[cues2.length - 1].type === 'finish' && r2.route.maneuvers === cues2,
+        JSON.stringify(cues2.map(function (m) { return m.type + '@' + m.d.toFixed(2); })));
+
+      V.traceRoute = undefined;
+      var r3 = makeRes();
+      var cues3 = await TC.ensure(r3);
+      ok('v1.41.0 ensure: provider assente → fallback geometrico',
+        r3.route.maneuversSource === 'geometry' && cues3.length >= 3 && cues3[0].type === 'start' && cues3[cues3.length - 1].type === 'finish',
+        JSON.stringify({ n: cues3.length, src: r3.route.maneuversSource }));
+
+      V.traceRoute = origTrace;
+      var cues4 = await Promise.resolve(TC.ensureOffline(r1, { recompute: true }));
+      ok('v1.41.0 ensureOffline recompute: ricalcola dalla geometria e imposta fonte geometry',
+        r1.route.maneuversSource === 'geometry' && cues4.length >= 3 && cues4 !== cues1, JSON.stringify({ n: cues4.length, src: r1.route.maneuversSource }));
+    } finally {
+      V.traceRoute = origTrace;
+      window.fetch = origFetch;
+    }
+  }
+
   /* ---------- output ---------- */
   function renderResults() {
     var passed = 0, failed = 0;
@@ -4287,5 +4575,7 @@
     ok('v1.39.0: test asincroni senza errori imprevisti', false, String(e && e.stack || e));
   }).then(runAsyncV1400).catch(function (e) {
     ok('v1.40.0: test asincroni senza errori imprevisti', false, String(e && e.stack || e));
+  }).then(runAsyncV1410).catch(function (e) {
+    ok('v1.41.0: test asincroni senza errori imprevisti', false, String(e && e.stack || e));
   }).then(renderResults);
 })();

@@ -4,6 +4,15 @@ Public release highlights for Trackable Path. The app's in-app guide
 (**What's new**) and the GitHub Releases page contain the detailed release
 notes for each version.
 
+## v1.41.0
+
+- **Turn-by-turn TCX course:** section 5 becomes **GPX, KML and TCX tracks** and adds **Download TCX course**.
+- After the route is chosen, Trackable Path reads manoeuvres along the final track through Valhalla `trace_route` (turn type, street names where available, roundabout exits) without recalculating the route, and builds a TCX course with `CoursePoint` cues for Garmin devices and compatible apps.
+- If the turn-cue service is unavailable, approximate cues are derived from the track geometry offline (no street names).
+- **Local itinerary schema 2:** `.tproute.json` stores the manoeuvres and cue source, so TCX export works offline too. Schema 1 files still open and receive geometric cues.
+- GPX and KML files are unchanged; apps without TCX support can follow the GPX track or recalculate it.
+- 23 new unit tests (total **645**).
+
 ## v1.40.2
 
 - Windows launcher renamed to **`Start_Trackable_Path.bat`** with English title/messages.
