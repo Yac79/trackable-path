@@ -50,17 +50,17 @@ The printed hash must match the value in the release page and in `SHA256SUMS.txt
 |---|---|
 | ![Route map in Relief mode with route, waypoints, legend and PNG download](docs/screenshots/route-map.png) | ![Route map in Hybrid mode with satellite imagery, place labels, route, waypoints and legend](docs/screenshots/route-map-hybrid.png) |
 
-| GPX, KML and local itinerary file | Profile playback |
+| GPX, KML and TCX tracks — light | GPX, KML and TCX tracks — dark |
 |---|---|
-| ![GPX, KML, TCX and local itinerary file box](docs/screenshots/gpx-local-file.png) | ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) |
+| ![Light theme GPX, KML and TCX tracks with the Download TCX course button, cue count and local itinerary file box](docs/screenshots/gpx-local-file.png) | ![Dark theme GPX, KML and TCX tracks with the Download TCX course button, cue count and local itinerary file box](docs/screenshots/gpx-tcx-dark.png) |
 
-| Dark theme profile with terrain overlay | In-app Quick Guide — Start |
+| Profile playback | Dark theme profile with terrain overlay |
 |---|---|
-| ![Dark theme elevation profile with terrain overlay](docs/screenshots/profile-terrain-dark.png) | ![In-app Quick Guide, Start tab, with safety note and eight tabs](docs/screenshots/quick-guide.png) |
+| ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) | ![Dark theme elevation profile with terrain overlay](docs/screenshots/profile-terrain-dark.png) |
 
-In-app Quick Guide — About Trackable Path, credits and donations:
-
-![In-app Quick Guide About tab with credits, services, Bitcoin and Lightning donation addresses](docs/screenshots/quick-guide-about.png)
+| In-app Quick Guide — Start | In-app Quick Guide — About, credits and donations |
+|---|---|
+| ![In-app Quick Guide, Start tab, with safety note and eight tabs](docs/screenshots/quick-guide.png) | ![In-app Quick Guide About tab with credits, services, Bitcoin and Lightning donation addresses](docs/screenshots/quick-guide-about.png) |
 
 *Hybrid map view: Esri World Imagery with Esri World Boundaries and Places labels; map data © OpenStreetMap contributors.*
 
