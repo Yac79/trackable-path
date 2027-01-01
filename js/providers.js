@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – servizi online
+   Trackable Path v1.42.0 – servizi online
    Ricerca luoghi: Nominatim (indirizzi/zone), Open-Meteo (località),
    Photon (riserva e suggerimenti), BigDataCloud (nomi in reverse).
    Percorsi: BRouter · Matrice distanze: OSRM · Quote appoggi: Valhalla.
@@ -29,7 +29,12 @@
       'prov.err.brouterDown': { en: 'The route calculation service is not reachable right now. Check your internet connection and try again shortly.', it: 'Il servizio di calcolo dei percorsi non è raggiungibile in questo momento. Controlla la connessione a internet e riprova tra poco.' },
       'zone.historic': { en: 'Historic centre of', it: 'Centro storico di' },
       'zone.centre': { en: 'Centre of', it: 'Centro di' },
-      'zone.around': { en: 'Around', it: 'Dintorni di' }
+      'zone.around': { en: 'Around', it: 'Dintorni di' },
+      'ac.kind.address': { en: 'Address', it: 'Indirizzo' },
+      'ac.kind.street': { en: 'Street', it: 'Via / strada' },
+      'ac.kind.locality': { en: 'Locality', it: 'Località' },
+      'ac.kind.place': { en: 'Place', it: 'Luogo' },
+      'ac.kind.zone': { en: 'Area', it: 'Zona' }
     });
   }
   function T(k, v) { return TP.I18N ? TP.I18N.t(k, v) : k; }
@@ -360,6 +365,16 @@
      ============================================================ */
 
   var photonDownUntil = 0;
+  var PHOTON_BIAS_ZOOM = 8;
+  var PHOTON_BIAS_SCALE = 0.2;
+  var PHOTON_CLUSTER_METERS = 300;
+
+  function validAnchor(a) {
+    if (!a) return null;
+    var lat = Number(a.lat), lon = Number(a.lon);
+    if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+    return { lat: lat, lon: lon };
+  }
 
   function mapPhotonFeature(f) {
     var p = f.properties || {};
@@ -372,6 +387,7 @@
       kind: p.type || '',
       osmKey: p.osm_key || '',
       osmValue: p.osm_value || '',
+      osmId: p.osm_id || null,
       housenumber: p.housenumber || '',
       city: p.city || p.town || p.village || '',
       county: p.county || '',
@@ -379,6 +395,8 @@
       country: p.country || '',
       district: p.district || '',
       locality: p.locality || '',
+      suburb: p.suburb || '',
+      municipality: p.municipality || '',
       street: p.street || '',
       postcode: p.postcode || ''
     };
@@ -390,6 +408,11 @@
     if (Date.now() < photonDownUntil) return Promise.resolve([]);
     var limit = opts.limit || 6;
     var url = C.services.photon + '/api/?q=' + encodeURIComponent(query) + '&limit=' + limit;
+    var anchor = validAnchor(opts.anchor);
+    if (anchor) {
+      url += '&lat=' + anchor.lat.toFixed(6) + '&lon=' + anchor.lon.toFixed(6) +
+        '&zoom=' + PHOTON_BIAS_ZOOM + '&location_bias_scale=' + PHOTON_BIAS_SCALE;
+    }
     var key = opts.suggest ? 'photon-suggest' : 'photon';
     var interval = opts.suggest ? 250 : C.timing.photonInterval;
     return schedule(key, interval, function () {
@@ -406,19 +429,161 @@
 
   function cleanPhotonCooldown() { /* segnaposto per chiarezza */ }
 
+  function photonKind(f) {
+    if (!f) return 'place';
+    if (f.housenumber || f.osmKey === 'building' || f.kind === 'house' || f.osmValue === 'house' || f.osmValue === 'building') return 'address';
+    if (f.osmKey === 'highway' || f.kind === 'street') return 'street';
+    if (f.osmKey === 'place') return 'locality';
+    return 'place';
+  }
+
+  function photonMainName(f) {
+    if (!f) return '';
+    var kind = photonKind(f);
+    if (kind === 'address') {
+      var street = f.street || f.name || '';
+      if (f.housenumber && normalize(street).indexOf(normalize(f.housenumber)) < 0) street = (street + ' ' + f.housenumber).trim();
+      return street;
+    }
+    return f.name || f.street || '';
+  }
+
+  function photonSubLocality(f) {
+    if (!f) return '';
+    var loc = f.locality || '';
+    var dist = f.district || '';
+    var city = f.city || '';
+    var sub = loc || dist || f.suburb || f.municipality || '';
+    // Se la locality contiene il district (es. "Il Cantone di Pieve Modolena" vs "Pieve Modolena"), usa il district più breve.
+    if (dist && loc && normalize(loc).indexOf(normalize(dist)) >= 0 && dist.length < loc.length) sub = dist;
+    if (sub && (normalize(sub) === normalize(city) || normalize(sub) === normalize(f.name || f.street || ''))) return '';
+    return sub;
+  }
+
+  function photonDisplayName(f) {
+    var main = photonMainName(f);
+    var kind = photonKind(f);
+    if (kind === 'street' || kind === 'address') {
+      var sub = photonSubLocality(f);
+      return sub ? main + ', ' + sub : main;
+    }
+    return main;
+  }
+
   function photonLabel(f) {
-    var main = f.name || f.street || '';
+    var main = photonMainName(f);
+    var kind = photonKind(f);
+    var city = f.city || '';
     var bits = [main];
-    if (f.city && normalize(f.city) !== normalize(main)) bits.push(f.city);
-    else if (f.state && normalize(f.state) !== normalize(main)) bits.push(f.state);
+    if (kind === 'street' || kind === 'address') {
+      var sub = photonSubLocality(f);
+      if (sub) bits.push(sub);
+      if (city && normalize(city) !== normalize(main) && normalize(city) !== normalize(sub)) bits.push(city);
+    } else {
+      var loc = f.locality || '';
+      var dist = f.district || '';
+      if (loc && normalize(loc) !== normalize(main) && normalize(loc) !== normalize(city)) bits.push(loc);
+      else if (dist && normalize(dist) !== normalize(main) && normalize(dist) !== normalize(city)) bits.push(dist);
+      if (city && normalize(city) !== normalize(main) && normalize(city) !== normalize(loc)) bits.push(city);
+      else if (f.state && normalize(f.state) !== normalize(main) && normalize(f.state) !== normalize(city) && normalize(f.state) !== normalize(loc)) bits.push(f.state);
+    }
     if (normalize(f.country) && !/italia/i.test(f.country)) bits.push(f.country);
-    return bits.join(', ');
+    var out = [];
+    bits.forEach(function (b) {
+      if (!b) return;
+      var nb = normalize(b);
+      if (!out.some(function (x) { return normalize(x) === nb; })) out.push(b);
+    });
+    return out.join(', ');
+  }
+
+  function photonKindDetail(kind) {
+    var key = kind === 'address' ? 'ac.kind.address' : (kind === 'street' ? 'ac.kind.street' : (kind === 'locality' ? 'ac.kind.locality' : (kind === 'zone' ? 'ac.kind.zone' : 'ac.kind.place')));
+    return T(key);
   }
 
   function photonDetail(f) {
-    if (f.housenumber || f.osmKey === 'highway' || f.osmValue === 'residential' || f.kind === 'street' || f.kind === 'house') return 'Indirizzo';
-    if (f.osmKey === 'place') return 'Località';
-    return f.city || f.state || 'Luogo';
+    var kind = photonKind(f);
+    var parts = [photonKindDetail(kind)];
+    var pc = String(f && f.postcode || '').trim();
+    if (pc) parts.push(pc);
+    return parts.join(' · ');
+  }
+
+  function clusterPhotonFeatures(list) {
+    if (!Array.isArray(list)) return [];
+    var used = new Array(list.length);
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      if (used[i]) continue;
+      var f = list[i];
+      var kind = photonKind(f);
+      if (kind !== 'street' && kind !== 'address') { used[i] = true; out.push(f); continue; }
+      used[i] = true;
+      var group = [f];
+      var nameKey = normalize(photonMainName(f));
+      var cityKey = normalize(f.city || '');
+      var pcF = normalize(f.postcode || '');
+      for (var j = i + 1; j < list.length; j++) {
+        if (used[j]) continue;
+        var g = list[j];
+        if (photonKind(g) !== kind) continue;
+        if (normalize(photonMainName(g)) !== nameKey) continue;
+        if (normalize(g.city || '') !== cityKey) continue;
+        var pcG = normalize(g.postcode || '');
+        if (pcF && pcG) {
+          if (pcF !== pcG) continue;
+        } else {
+          var dF = normalize(f.district || f.locality || '');
+          var dG = normalize(g.district || g.locality || '');
+          if (!dF || !dG || dF !== dG) continue;
+        }
+        var dist = (TP.Geo && TP.Geo.distanceM) ? TP.Geo.distanceM({ lat: f.lat, lon: f.lon }, { lat: g.lat, lon: g.lon }) : Infinity;
+        if (!(dist <= PHOTON_CLUSTER_METERS)) continue;
+        group.push(g);
+        used[j] = true;
+      }
+      // rappresentante: locality = district, poi classe stradale più importante, poi il primo
+      var rep = group[0], best = -Infinity;
+      group.forEach(function (x) {
+        var score = 0;
+        if (x.locality && x.district && normalize(x.locality) === normalize(x.district)) score += 20;
+        var hw = String(x.osmValue || '');
+        if (hw === 'secondary' || hw === 'secondary_link') score += 4;
+        else if (hw === 'tertiary' || hw === 'tertiary_link') score += 3;
+        else if (hw === 'unclassified') score += 2;
+        else if (hw === 'residential') score += 1;
+        if (score > best) { best = score; rep = x; }
+      });
+      out.push(rep);
+    }
+    return out;
+  }
+
+  function proximityScore(lat, lon, anchor) {
+    var a = validAnchor(anchor);
+    if (!a) return 0;
+    var la = Number(lat), lo = Number(lon);
+    if (!isFinite(la) || !isFinite(lo)) return 0;
+    var d = (TP.Geo && TP.Geo.distanceM) ? TP.Geo.distanceM({ lat: a.lat, lon: a.lon }, { lat: la, lon: lo }) : Infinity;
+    if (!isFinite(d)) return 0;
+    if (d <= 15000) return 2.5;
+    if (d <= 40000) return 1.2;
+    if (d <= 80000) return 0.4;
+    return 0;
+  }
+
+  function nominatimKind(f) {
+    if (f && f.address && f.address.house_number) return 'address';
+    if (f && f.category === 'highway') return 'street';
+    if (f && (f.category === 'place' || f.category === 'boundary')) return 'locality';
+    return 'place';
+  }
+  function nominatimDetail(f) {
+    var parts = [photonKindDetail(nominatimKind(f))];
+    var pc = String(f && f.address && f.address.postcode || '').trim();
+    if (pc) parts.push(pc);
+    return parts.join(' · ');
   }
 
   /* ============================================================
@@ -700,19 +865,20 @@
      SUGGERIMENTI (autocompletamento) e ricerca esatta indirizzo
      ============================================================ */
 
-  async function suggest(query) {
+  async function suggest(query, opts) {
+    opts = opts || {};
     var clean = String(query || '').replace(/\s+/g, ' ').trim();
     if (clean.length < 2) return [];
+    var anchor = validAnchor(opts.anchor);
     var res = await Promise.all([
       openMeteoSearch(clean, { timeout: C.timing.openMeteoSearchTimeout, limit: 6, retries: 0 }).catch(function () { return []; }),
-      photonSearch(clean, { suggest: true, timeout: C.timing.photonSuggestTimeout, limit: 6 }).catch(function () { return []; })
+      photonSearch(clean, { suggest: true, timeout: C.timing.photonSuggestTimeout, limit: 6, anchor: anchor }).catch(function () { return []; })
     ]);
-    var om = res[0] || [], ph = res[1] || [];
-    var out = [], seen = {};
+    var om = res[0] || [], ph = clusterPhotonFeatures(res[1] || []);
+    var out = [];
     function push(it) {
-      var k = normalize(it.label) + '|' + Number(it.lat).toFixed(3) + ',' + Number(it.lon).toFixed(3);
-      if (seen[k]) return;
-      seen[k] = true;
+      var loc = (it.kind === 'locality' || it.kind === 'place');
+      it._key = loc ? ('loc:' + normalize(it.label)) : (normalize(it.label) + '|' + Number(it.lat).toFixed(3) + ',' + Number(it.lon).toFixed(3));
       out.push(it);
     }
     var key = normalize(clean);
@@ -729,27 +895,36 @@
     }
     // Photon (vie, civici, luoghi) quando disponibile
     ph.forEach(function (f) {
-      var isAddress = !!(f.housenumber || f.osmKey === 'highway' || f.osmKey === 'building');
+      var kind = photonKind(f);
+      var isAddress = (kind === 'address' || kind === 'street');
       var italian = /italia/i.test(f.country || '') || f.country === '';
       var label = photonLabel(f);
-      var primary = f.name || f.street || '';
-      var sc = relevance(primary, isAddress ? 'address' : 'place', italian, 0) - (italian ? 0 : 2);
+      var primary = photonMainName(f);
+      var sc = relevance(primary, isAddress ? 'address' : 'place', italian, 0) - (italian ? 0 : 2) + proximityScore(f.lat, f.lon, anchor);
+      if (!isAddress && f.osmKey === 'place') sc += 0.4;
       push({
-        label: label, name: primary, detail: photonDetail(f),
-        kind: isAddress ? 'address' : 'place', lat: f.lat, lon: f.lon, bbox: f.bbox, source: 'photon', _score: sc
+        label: label, name: primary, displayName: photonDisplayName(f), detail: photonDetail(f),
+        kind: kind, lat: f.lat, lon: f.lon, bbox: f.bbox, source: 'photon', _score: sc
       });
     });
     om.forEach(function (r) {
       var label = r.name + (r.admin1 ? ', ' + r.admin1 : '') + (r.country && !/italia/i.test(r.country) ? ', ' + r.country : '');
       var italian = r.countryCode === 'IT' || /italia/i.test(r.country);
-      var sc = relevance(r.name, 'place', italian, Math.min(1.2, Math.log10(Math.max(10, r.population)) / 5)) - (italian ? 0 : 2);
+      var sc = relevance(r.name, 'place', italian, Math.min(1.2, Math.log10(Math.max(10, r.population)) / 5)) - (italian ? 0 : 2) + proximityScore(r.lat, r.lon, anchor);
       push({
-        label: label, name: r.name, detail: 'Località' + (r.admin2 && r.admin2 !== r.name ? ' · ' + r.admin2 : ''),
-        kind: 'place', lat: r.lat, lon: r.lon, bbox: null, source: 'open-meteo', _score: sc
+        label: label, name: r.name,
+        detail: photonKindDetail('locality') + (r.admin2 && r.admin2 !== r.name ? ' · ' + r.admin2 : ''),
+        kind: 'locality', lat: r.lat, lon: r.lon, bbox: null, source: 'open-meteo', _score: sc
       });
     });
     out.sort(function (a, b) { return (b._score || 0) - (a._score || 0); });
-    return out.slice(0, 7).map(function (it) { delete it._score; return it; });
+    var seen = {}, uniq = [];
+    out.forEach(function (it) {
+      if (seen[it._key]) return;
+      seen[it._key] = true;
+      uniq.push(it);
+    });
+    return uniq.slice(0, 7).map(function (it) { delete it._score; delete it._key; return it; });
   }
 
   /* Ricerca esatta (esplicita) di un indirizzo con Nominatim */
@@ -779,8 +954,8 @@
     return sorted.slice(0, 6).map(function (f) {
       return {
         label: f.label, name: shortLabelFromNominatim(f),
-        detail: (f.address && f.address.house_number) ? 'Indirizzo' : (f.category === 'highway' ? 'Via / strada' : (f.category === 'place' ? 'Località' : 'Luogo')),
-        kind: 'address', lat: f.lat, lon: f.lon, bbox: f.bbox, source: 'nominatim'
+        detail: nominatimDetail(f),
+        kind: nominatimKind(f), lat: f.lat, lon: f.lon, bbox: f.bbox, source: 'nominatim'
       };
     });
   }
@@ -1862,6 +2037,20 @@
     _mtbScaleSegmentsFromWays: mtbScaleSegmentsFromWays,
     _parseOsmWaysMtbScale: parseOsmWaysMtbScale,
     _parseOsmWaysTags: parseOsmWaysTags,
+    _photonKind: photonKind,
+    _photonMainName: photonMainName,
+    _photonSubLocality: photonSubLocality,
+    _photonDisplayName: photonDisplayName,
+    _photonLabel: photonLabel,
+    _photonDetail: photonDetail,
+    _photonKindDetail: photonKindDetail,
+    _clusterPhotonFeatures: clusterPhotonFeatures,
+    _proximityScore: proximityScore,
+    _validAnchor: validAnchor,
+    _mapPhotonFeature: mapPhotonFeature,
+    _nominatimKind: nominatimKind,
+    _nominatimDetail: nominatimDetail,
+    _photonBias: { zoom: PHOTON_BIAS_ZOOM, scale: PHOTON_BIAS_SCALE, clusterMeters: PHOTON_CLUSTER_METERS },
     _buildAddressVariants: buildAddressVariants,
     _extractPlaceCandidates: extractPlaceCandidates,
     _parseZoneModifier: parseZoneModifier,

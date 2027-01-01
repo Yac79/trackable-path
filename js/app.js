@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – interfaccia utente
+   Trackable Path v1.42.0 – interfaccia utente
    ============================================================ */
 (function () {
   'use strict';
@@ -670,6 +670,34 @@
       else unresolved.push(p);
     });
     return { zones: zones, unresolved: unresolved };
+  }
+
+  /* v1.42.0 – ancora di prossimità per i suggerimenti (solo luoghi già scelti/risolti) */
+  function suggestionAnchor(field) {
+    function valid(p) {
+      return !!(p && p.lat !== null && p.lat !== undefined && p.lon !== null && p.lon !== undefined &&
+        isFinite(Number(p.lat)) && isFinite(Number(p.lon)));
+    }
+    function point(p) { return { lat: Number(p.lat), lon: Number(p.lon), label: p.label || p.name || '' }; }
+    if (field === 'dest') {
+      var s = liveRef();
+      return valid(s) ? point(s) : null;
+    }
+    if (field === 'ref') {
+      var z = liveZones();
+      if (z && z.zones && z.zones.length === 1 && (!z.unresolved || !z.unresolved.length) && valid(z.zones[0])) return point(z.zones[0]);
+      return null;
+    }
+    if (field === 'zone') {
+      var s2 = liveRef();
+      if (valid(s2)) return point(s2);
+      if (isPointMode()) {
+        var d = liveDest();
+        if (valid(d)) return point(d);
+      }
+      return null;
+    }
+    return null;
   }
 
   function liveInputs() {
@@ -2492,9 +2520,18 @@
     });
     updateRideTypeUI();
 
-    state.acHandles.ref = TP.Autocomplete.attach($('refText'), { onSelect: function (item) { state.refPick = item; scheduleLiveCheck(true); } });
-    state.acHandles.dest = TP.Autocomplete.attach($('destText'), { onSelect: function (item) { state.destPick = item; scheduleLiveCheck(true); } });
-    state.acHandles.zone = TP.Autocomplete.attach($('zoneText'), { zone: true, onSelect: function (item) {
+    state.acHandles.ref = TP.Autocomplete.attach($('refText'), {
+      getAnchor: function () { return suggestionAnchor('ref'); },
+      onSelect: function (item) { state.refPick = item; scheduleLiveCheck(true); }
+    });
+    state.acHandles.dest = TP.Autocomplete.attach($('destText'), {
+      getAnchor: function () { return suggestionAnchor('dest'); },
+      onSelect: function (item) { state.destPick = item; scheduleLiveCheck(true); }
+    });
+    state.acHandles.zone = TP.Autocomplete.attach($('zoneText'), {
+      zone: true,
+      getAnchor: function () { return suggestionAnchor('zone'); },
+      onSelect: function (item) {
       // v1.17.1 – il pick singolo vale solo se il campo contiene una sola zona;
       // con più zone si lascia risolvere l'intero testo a resolveZonesDetailed.
       state.zonePick = (item && zoneTextParts($('zoneText').value).length <= 1) ? item : null;
@@ -2503,7 +2540,11 @@
 
     ['refText', 'destText', 'zoneText'].forEach(function (id) {
       $(id).addEventListener('input', function () {
-        if (id === 'refText') state.refPick = null;
+        if (id === 'refText') {
+          state.refPick = null;
+          if (state.destPick) state.destPick = null;
+          if (state.acHandles.dest) state.acHandles.dest.cancel();
+        }
         if (id === 'destText') state.destPick = null;
         if (id === 'zoneText') state.zonePick = null;
         if (!$('errorBox').hidden) clearError();

@@ -51,7 +51,8 @@ Nominatim
   https://nominatim.openstreetmap.org/
 
 Photon (Komoot)
-  Address and place autocomplete / geocoding.
+  Address and place autocomplete/geocoding, with optional location bias
+  toward the chosen start point or area.
   https://photon.komoot.io/
 
 Open-Meteo Geocoding

@@ -67,6 +67,29 @@
     return { value: prefix + rep + suffix, caret: (prefix + rep).length };
   }
 
+  var icons = {
+    street: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V10"/><path d="M4 4h13l3 3-3 3H4z"/></svg>',
+    address: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg>',
+    place: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+    zone: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 6-9 4 5 3-4 5 8H3Z"/><circle cx="17.5" cy="6.5" r="1.8"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>'
+  };
+  function iconForItem(it, zoneMode) {
+    if (it && it.action === 'lookup') return icons.search;
+    if (it && it.kind === 'street') return icons.street;
+    if (it && it.kind === 'address') return icons.address;
+    if (it && it.kind === 'zone') return icons.zone;
+    if (zoneMode) return icons.zone;
+    return icons.place;
+  }
+  function inputDisplayValue(item) {
+    // testo breve e leggibile nel campo (per le vie include la località per evitare omonimi)
+    if (item.displayName) return item.displayName;
+    if (item.name && item.kind === 'address') return item.name;
+    if (item.kind === 'place' || item.kind === 'zone' || item.kind === 'locality' || item.kind === 'street') return item.name || item.label;
+    return item.name || item.label;
+  }
+
   function attach(input, opts) {
     opts = opts || {};
     var onSelect = typeof opts.onSelect === 'function' ? opts.onSelect : function () {};
@@ -97,13 +120,6 @@
       loading: false,
       mode: 'suggest',  // 'suggest' | 'lookup'
       open: false
-    };
-
-    var icons = {
-      address: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 9 5h2l5 14"/><path d="M5.4 15h9.2"/><path d="M15 19l2-6 2 6"/><path d="M15.6 17h3"/></svg>',
-      place: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>',
-      search: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
-      zone: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 6-9 4 5 3-4 5 8H3Z"/></svg>'
     };
 
     function setOpen(open) {
@@ -150,7 +166,7 @@
         }
         var idx = selectable++;
         var active = state.items[i] === state.activeItem;
-        var ic = it.action === 'lookup' ? icons.search : (it.kind === 'address' ? icons.address : (opts.zone ? icons.zone : icons.place));
+        var ic = iconForItem(it, opts.zone);
         html += '<div class="ac-item' + (it.action === 'lookup' ? ' ac-action' : '') + (active ? ' active' : '') + '" role="option" aria-selected="' + (active ? 'true' : 'false') + '" data-idx="' + i + '" id="' + listId + '-opt-' + idx + '">' +
           '<span class="ac-item-icon" aria-hidden="true">' + ic + '</span>' +
           '<span class="ac-item-text"><span class="ac-item-label">' + esc(it.label) + '</span>' +
@@ -185,13 +201,6 @@
       render();
     }
 
-    function inputDisplayValue(item) {
-      // testo breve e leggibile nel campo
-      if (item.name && item.kind === 'address') return item.name;
-      if (item.kind === 'place' || item.kind === 'zone') return item.name || item.label;
-      return item.name || item.label;
-    }
-
     /* v1.17.1 – nel campo Zone si lavora solo sul segmento corrente (tra la
        posizione del cursore e il separatore precedente/successivo). */
     function currentCaret() {
@@ -217,7 +226,7 @@
       }
       state.query = shown;
       close();
-      onSelect({ name: item.name || shown, label: item.label || shown, lat: item.lat, lon: item.lon, bbox: item.bbox || null, source: item.source, kind: item.kind });
+      onSelect({ name: item.name || shown, label: item.label || shown, displayName: item.displayName || null, lat: item.lat, lon: item.lon, bbox: item.bbox || null, source: item.source, kind: item.kind });
     }
 
     function lookup(q, autoFirst) {
@@ -259,7 +268,9 @@
       state.items = [];
       clearActive();
       render();
-      TP.Providers.Places.suggest(q).then(function (res) {
+      var anchor = null;
+      if (typeof opts.getAnchor === 'function') { try { anchor = opts.getAnchor(); } catch (eAnchor) { anchor = null; } }
+      TP.Providers.Places.suggest(q, { anchor: anchor }).then(function (res) {
         if (token !== state.token) return;
         state.loading = false;
         var items = (res || []).slice(0, 7).map(function (r) {
@@ -357,6 +368,9 @@
   TP.Autocomplete = {
     attach: attach,
     _zoneSegmentInfo: zoneSegmentInfo,
-    _zoneReplaceSegment: zoneReplaceSegment
+    _zoneReplaceSegment: zoneReplaceSegment,
+    _icons: icons,
+    _iconForItem: iconForItem,
+    _inputDisplayValue: inputDisplayValue
   };
 })();

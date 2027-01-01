@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 - file locale dell'itinerario
+   Trackable Path v1.42.0 - file locale dell'itinerario
    Snapshot JSON versionato dell'itinerario già calcolato:
    esportazione e importazione senza nuovo routing né ricalcolo.
    ============================================================ */

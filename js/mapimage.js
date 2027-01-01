@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – immagine della mappa (PNG) disegnata su canvas
+   Trackable Path v1.42.0 – immagine della mappa (PNG) disegnata su canvas
    Modalità (opts.mode): Rilievo (Esri World Street Map con fallback
    OpenTopoMap/OSM), Satellite (Esri World Imagery) e Ibrida
    (World Imagery + etichette Esri World Boundaries and Places).

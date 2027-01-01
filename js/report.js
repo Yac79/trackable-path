@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – testi e struttura delle 5 sezioni di output
+   Trackable Path v1.42.0 – testi e struttura delle 5 sezioni di output
    1. Descrizione  2. Passaggi  3. Fondo e difficoltà  4. Mappa  5. Tracce GPX, KML e TCX
    ============================================================ */
 (function () {

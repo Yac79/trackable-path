@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – mappa interattiva (Leaflet locale)
+   Trackable Path v1.42.0 – mappa interattiva (Leaflet locale)
    Pan/zoom, rotella/pinch, marker waypoint cliccabili, frecce
    di direzione e pulsanti + / − / fit; puntino sincronizzato col
    grafico altimetrico (setHoverKm).

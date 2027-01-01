@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – indicazioni di svolta e corso TCX
+   Trackable Path v1.42.0 – indicazioni di svolta e corso TCX
    Genera le manovre lungo il percorso (Valhalla trace_route con
    fallback geometrico offline), le salva nell'itinerario e crea
    un corso TCX con CoursePoint per Garmin e app compatibili.

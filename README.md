@@ -1,6 +1,6 @@
 # Trackable Path
 
-**Portable, local-first cycling route builder** — create custom loops and one-way rides with elevation profile, surface and traffic analysis, trail difficulty, OpenStreetMap terrain warnings, interactive map, PNG, GPX/KML/TCX and local itinerary files.
+**Portable, local-first cycling route builder** — create custom loops and one-way rides with contextual address suggestions, elevation profile, surface and traffic analysis, trail difficulty, OpenStreetMap terrain warnings, interactive map, PNG, GPX/KML/TCX and local itinerary files.
 
 [![Trackable Path — route description, waypoints and surface analysis](docs/screenshots/results-overview.png)](docs/screenshots/results-overview.png)
 
@@ -42,9 +42,13 @@ The printed hash must match the value in the release page and in `SHA256SUMS.txt
 
 ## Screenshots
 
-| Planning | Surface, terrain warnings and elevation profile |
+| Planning form | Contextual address suggestions |
 |---|---|
-| ![Planning form](docs/screenshots/planning-home.png) | ![Surface, terrain warnings and elevation profile](docs/screenshots/profile-terrain.png) |
+| ![Planning form](docs/screenshots/planning-home.png) | ![Address suggestions near the start point with distinct street, house and place icons and locality labels](docs/screenshots/autocomplete-suggestions.png) |
+
+| Surface, terrain warnings and elevation profile | Profile playback |
+|---|---|
+| ![Surface, terrain warnings and elevation profile](docs/screenshots/profile-terrain.png) | ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) |
 
 | Route map — Relief | Route map — Hybrid (satellite + labels) |
 |---|---|
@@ -54,19 +58,20 @@ The printed hash must match the value in the release page and in `SHA256SUMS.txt
 |---|---|
 | ![Light theme GPX, KML and TCX tracks with the Download TCX course button, cue count and local itinerary file box](docs/screenshots/gpx-local-file.png) | ![Dark theme GPX, KML and TCX tracks with the Download TCX course button, cue count and local itinerary file box](docs/screenshots/gpx-tcx-dark.png) |
 
-| Profile playback | Dark theme profile with terrain overlay |
+| Dark theme profile with terrain overlay | In-app Quick Guide — Start |
 |---|---|
-| ![Elevation profile during playback with active playbar, tooltip and live readout](docs/screenshots/profile-playback.png) | ![Dark theme elevation profile with terrain overlay](docs/screenshots/profile-terrain-dark.png) |
+| ![Dark theme elevation profile with terrain overlay](docs/screenshots/profile-terrain-dark.png) | ![In-app Quick Guide, Start tab, with safety note and eight tabs](docs/screenshots/quick-guide.png) |
 
-| In-app Quick Guide — Start | In-app Quick Guide — About, credits and donations |
-|---|---|
-| ![In-app Quick Guide, Start tab, with safety note and eight tabs](docs/screenshots/quick-guide.png) | ![In-app Quick Guide About tab with credits, services, Bitcoin and Lightning donation addresses](docs/screenshots/quick-guide-about.png) |
+In-app Quick Guide — About Trackable Path, credits and donations:
+
+![In-app Quick Guide About tab with credits, services, Bitcoin and Lightning donation addresses](docs/screenshots/quick-guide-about.png)
 
 *Hybrid map view: Esri World Imagery with Esri World Boundaries and Places labels; map data © OpenStreetMap contributors.*
 
 ## What it does
 
 - **Route planning:** loops and one-way rides, **15–300 km**, distance tolerance ±15% (preferred ±10%), waypoints every 5–10 km, optional area of interest and desired elevation.
+- **Contextual address suggestions:** while typing, suggestions are gently biased toward the chosen start point or area (Photon location bias; other cities remain in the list). Same-named streets are distinguishable by locality and postcode (e.g. `Via Carlo Marx, Roncocesi, Reggio Emilia` vs `Via Carlo Marx, Pieve Modolena, Reggio Emilia`), nearby OSM segments of the same street are grouped, and results have clear icons — street sign for streets, house for house numbers, map pin for places, mountains for areas and magnifier for the exact-address search — with localized labels in English and Italian.
 - **Bike profiles:** road racing, road, touring, city/trekking, e-bike, all-road/light gravel, gravel, MTB, MTB trail/enduro, plus a **custom bike** with name and ideal unpaved percentage.
 - **Trail difficulty S0–S6:** per-bike allowed levels (maximum-level chips + **No S**); candidates containing classified ways above the allowed levels are discarded. The elevation profile always shows the S band (or a full grey S.N/A band when unclassified/not allowed/unavailable).
 - **Smart candidate search:** the planner evaluates multiple candidate routes, prefers clean loops without out-and-back spurs, adds compatible-distance search when the S limit blocks the requested distance, and enforces a **cycling legality filter** (motorways, trunk roads, motorroads and prohibited bicycle/access ways are excluded; `bicycle=dismount` is allowed).
@@ -131,7 +136,7 @@ Notes:
 - **Portable:** plain HTML/CSS/JS; no installer, no server, no build tooling and no Python required for the app. Launchers use standard system tools; the Linux launcher uses `python3` for URL encoding when present and falls back to `sed`.
 - **Local preferences:** language, units and theme are stored in the browser's `localStorage`; a saved custom bike is stored locally in `dati/bici_personalizzata.js` only when you explicitly save it. Itinerary snapshots are local files.
 - **No telemetry or analytics:** no tracking scripts, no account system and no app-owned backend.
-- **Direct third-party requests:** when you plan a route or view maps, your browser sends the necessary requests directly to public third-party services. The author does not receive or store them. Their own terms and privacy policies apply.
+- **Direct third-party requests:** when you plan a route or view maps, your browser sends the necessary requests directly to public third-party services. The author does not receive or store them. Their own terms and privacy policies apply. Address suggestions may include the coordinates of the start point or area you already chose as an optional location bias for Photon; no GPS permission or device location is requested.
 
 Main services used (without API keys):
 
@@ -140,7 +145,7 @@ Main services used (without API keys):
 - **Valhalla** — elevation, backup route attributes/way IDs and turn-by-turn cues along the final track (`trace_route`): <https://valhalla1.openstreetmap.de/>
 - **OpenStreetMap API** — way tags such as `mtb:scale` and terrain tags: <https://api.openstreetmap.org/>
 - **Nominatim** — place lookup: <https://nominatim.openstreetmap.org/>
-- **Photon** — address/place autocomplete: <https://photon.komoot.io/>
+- **Photon** — address/place autocomplete and geocoding (with optional location bias toward the chosen start/area): <https://photon.komoot.io/>
 - **Open-Meteo Geocoding** — place suggestions: <https://geocoding-api.open-meteo.com/>
 - **BigDataCloud** — reverse geocoding: <https://www.bigdatacloud.com/>
 - **Esri World Street Map / World Imagery / World Boundaries and Places** — map tiles: <https://www.esri.com/>
@@ -149,14 +154,15 @@ Main services used (without API keys):
 
 ## Tests
 
-Open `tests/tests.html` in a modern browser: the page runs the local unit suite and shows the result (expected: **PASS 645/645**). No installation is needed. The suite covers configuration, routing helpers, legality, trail difficulty, terrain warnings, elevation chart, playback, itinerary snapshot/validation, turn cues and TCX export, i18n and more.
+Open `tests/tests.html` in a modern browser: the page runs the local unit suite and shows the result (expected: **PASS 658/658**). No installation is needed. The suite covers configuration, routing helpers, legality, trail difficulty, terrain warnings, elevation chart, playback, itinerary snapshot/validation, turn cues and TCX export, contextual address suggestions, i18n and more.
 
 A minimal manual checklist is also useful after changes:
 
 1. Generate a loop on a real area; check all 5 sections, profile and map.
-2. Toggle **Show on profile** for terrain warnings and inspect bands/tooltip.
-3. Save an itinerary, reload the page, open the `.tproute.json` offline and verify sections/profile/static map and TCX export.
-4. Download PNG, GPX, KML and TCX; check the turn cues and open the GPX/TCX in compatible apps.
+2. Type `via carlo marx` with and without a chosen start point; check local-first suggestions, distinct locality labels and icons.
+3. Toggle **Show on profile** for terrain warnings and inspect bands/tooltip.
+4. Save an itinerary, reload the page, open the `.tproute.json` offline and verify sections/profile/static map and TCX export.
+5. Download PNG, GPX, KML and TCX; check the turn cues and open the GPX/TCX in compatible apps.
 
 ## Project structure
 
@@ -182,6 +188,7 @@ Trackable_Path/
 ## Limitations and disclaimer
 
 - Route generation depends on public services and OpenStreetMap data; results can vary and may be unavailable during outages or rate limits.
+- Address suggestions depend on Photon/Open-Meteo availability and OpenStreetMap tagging; proximity bias is a soft ranking preference, not a guarantee that the desired street is local.
 - The legality filter is a safety aid based on tags returned by routing services; it cannot detect every local restriction or temporary closure.
 - Terrain warnings and trail-difficulty data depend on OpenStreetMap tagging completeness. Inspect the route and verify on site.
 - Turn cues depend on Valhalla `trace_route` and OpenStreetMap data; when unavailable, cues are derived approximately from track geometry without street names. TCX course support and behaviour vary by app/device; trackable-path cannot guarantee turn-by-turn prompts in every app.

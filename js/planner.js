@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – generatore di itinerari ("guida ciclistica esperta")
+   Trackable Path v1.42.0 – generatore di itinerari ("guida ciclistica esperta")
 
    Modalità:
    - Anello (loop): partenza = arrivo, candidati su griglia polare attorno

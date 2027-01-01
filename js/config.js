@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – configurazione
+   Trackable Path v1.42.0 – configurazione
    Endpoint, profili bici, bici personalizzata, fasce di difficoltà, pesi.
    ============================================================ */
 (function () {
@@ -8,7 +8,7 @@
   window.TP = window.TP || {};
 
   TP.CONFIG = {
-    version: '1.41.0',
+    version: '1.42.0',
     appName: 'Trackable Path',
     author: { name: 'Ya³c', github: 'https://github.com/Yac79' },
     btcAddress: 'bc1qegh76fj6e7jew4vuvt2ga0ugmu3yzqmtxjuxnk',

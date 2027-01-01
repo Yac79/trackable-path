@@ -1,5 +1,5 @@
 /* ============================================================
-   Trackable Path v1.41.0 – internazionalizzazione (EN default, IT)
+   Trackable Path v1.42.0 – internazionalizzazione (EN default, IT)
    Dizionario unico: ogni modulo registra le proprie chiavi con TP.I18N.add().
    - lingua salvata in localStorage['tp-lang'] ('en' | 'it'), default 'en'
    - indipendente dalle unità di misura e dal tema (nessuna chiave condivisa)
@@ -228,8 +228,8 @@
     'report.sec4': { en: 'Route map', it: 'Mappa del percorso' },
     'report.sec5': { en: 'GPX, KML and TCX tracks', it: 'Tracce GPX, KML e TCX' },
     'footer.credits': {
-      en: 'Trackable Path v1.41.0 · Map data © OpenStreetMap contributors and providers shown on the map · Routes: BRouter · Distances: OSRM · Turn cues: Valhalla · Places: Nominatim, Open-Meteo, Photon, BigDataCloud · Interactive map: Leaflet',
-      it: 'Trackable Path v1.41.0 · Dati mappa © OpenStreetMap contributors e fornitori indicati sulla mappa · Percorsi: BRouter · Distanze: OSRM · Indicazioni: Valhalla · Luoghi: Nominatim, Open-Meteo, Photon, BigDataCloud · Mappa interattiva: Leaflet'
+      en: 'Trackable Path v1.42.0 · Map data © OpenStreetMap contributors and providers shown on the map · Routes: BRouter · Distances: OSRM · Turn cues: Valhalla · Places: Nominatim, Open-Meteo, Photon, BigDataCloud · Interactive map: Leaflet',
+      it: 'Trackable Path v1.42.0 · Dati mappa © OpenStreetMap contributors e fornitori indicati sulla mappa · Percorsi: BRouter · Distanze: OSRM · Indicazioni: Valhalla · Luoghi: Nominatim, Open-Meteo, Photon, BigDataCloud · Mappa interattiva: Leaflet'
     },
     'footer.support': { en: 'Support the project:', it: 'Sostieni il progetto:' },
     'footer.btc': { en: 'Bitcoin (BTC):', it: 'Bitcoin (BTC):' },
@@ -238,7 +238,7 @@
     'footer.copyLn': { en: 'Copy Lightning address', it: 'Copia indirizzo Lightning' },
     'footer.copied': { en: 'Copied to clipboard', it: 'Copiato negli appunti' },
     'footer.copyFailed': { en: 'Copy failed: address selected, press Ctrl+C', it: 'Copia non riuscita: indirizzo selezionato, premi Ctrl+C' },
-    'guide.eyebrow': { en: 'Quick guide · v1.41.0', it: 'Guida rapida · v1.41.0' },
+    'guide.eyebrow': { en: 'Quick guide · v1.42.0', it: 'Guida rapida · v1.42.0' },
     'guide.title': { en: 'How to use Trackable Path', it: 'Come usare Trackable Path' },
     'guide.close': { en: 'Close the guide', it: 'Chiudi la guida' },
     'guide.ok': { en: 'Got it', it: 'Ho capito' }

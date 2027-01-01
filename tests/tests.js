@@ -2342,8 +2342,8 @@
       JSON.stringify(nr({ serviceUnavailable: true }, 0, delays)));
   })();
 
-  section('v1.1/v1.2/v1.3/v1.4/v1.5/v1.6/v1.7/v1.8/v1.9/v1.9.1/v1.9.2/v1.10/v1.11/v1.12/v1.13/v1.14/v1.15/v1.16/v1.17/v1.17.1/v1.18/v1.18.1/v1.18.2/v1.18.3/v1.19.0/v1.19.1/v1.20.0/v1.20.1/v1.21.0/v1.22.0/v1.22.1/v1.23.0/v1.24.0/v1.25.0/v1.26.0/v1.26.1/v1.27.0/v1.28.0/v1.28.1/v1.29.0/v1.29.1/v1.29.2/v1.30.0/v1.31.0/v1.32.0/v1.33.0/v1.34.0/v1.35.0/v1.36.0/v1.37.0/v1.37.1/v1.38.0/v1.39.0/v1.39.1/v1.40.0/v1.40.1/v1.40.2/v1.41.0 - Configurazione, crediti e donazioni');
-  ok('versione 1.41.0', C.version === '1.41.0', C.version);
+  section('v1.1/v1.2/v1.3/v1.4/v1.5/v1.6/v1.7/v1.8/v1.9/v1.9.1/v1.9.2/v1.10/v1.11/v1.12/v1.13/v1.14/v1.15/v1.16/v1.17/v1.17.1/v1.18/v1.18.1/v1.18.2/v1.18.3/v1.19.0/v1.19.1/v1.20.0/v1.20.1/v1.21.0/v1.22.0/v1.22.1/v1.23.0/v1.24.0/v1.25.0/v1.26.0/v1.26.1/v1.27.0/v1.28.0/v1.28.1/v1.29.0/v1.29.1/v1.29.2/v1.30.0/v1.31.0/v1.32.0/v1.33.0/v1.34.0/v1.35.0/v1.36.0/v1.37.0/v1.37.1/v1.38.0/v1.39.0/v1.39.1/v1.40.0/v1.40.1/v1.40.2/v1.41.0/v1.42.0 - Configurazione, crediti e donazioni');
+  ok('versione 1.42.0', C.version === '1.42.0', C.version);
   ok('configurazione compatibilità presente', C.feasibility && C.feasibility.roadFactor === 1.15);
   ok('sorgenti tile con URL Leaflet', C.tileSources.every(function (t) { return typeof t.leafletUrl === 'string' && t.leafletUrl.indexOf('{z}') >= 0; }));
   ok('TP.MapView disponibile (render, destroy, getMap)', !!(window.TP.MapView && typeof TP.MapView.render === 'function' && typeof TP.MapView.destroy === 'function' && typeof TP.MapView.getMap === 'function'));
@@ -4549,6 +4549,174 @@
     }
   }
 
+  /* ---------- v1.42.0: autocomplete prossimità, disambiguazione e icone ---------- */
+  section('v1.42.0 - Autocomplete: prossimità, disambiguazione e icone');
+  (function () {
+    var PR = TP.Providers, A = TP.Autocomplete, I = TP.I18N;
+    function pf(over) {
+      var base = { name: 'Via Carlo Marx', street: '', lat: 44.7356, lon: 10.5786, bbox: null, kind: 'street', osmKey: 'highway', osmValue: 'residential', osmId: 1, housenumber: '', city: 'Reggio Emilia', county: '', state: '', country: 'Italia', district: 'Roncocesi', locality: 'Roncocesi', suburb: '', municipality: '', postcode: '42023' };
+      if (over) Object.keys(over).forEach(function (k) { base[k] = over[k]; });
+      return base;
+    }
+    var ron1 = pf({});
+    var ron2 = pf({ lat: 44.7336, lon: 10.5776, locality: 'Il Carrobbio', district: 'Roncocesi', osmValue: 'unclassified', osmId: 2 });
+    var pieve = pf({ lat: 44.7183, lon: 10.5745, locality: 'Il Cantone di Pieve Modolena', district: 'Pieve Modolena', postcode: '42124', osmValue: 'tertiary', osmId: 3 });
+    var cad = pf({ lat: 44.7493, lon: 10.5898, city: 'Cadelbosco di Sopra', locality: '', district: 'Cadelbosco di Sopra', postcode: '42023', osmValue: 'tertiary', osmId: 4 });
+    var house = pf({ name: 'Via Roma', street: 'Via Roma', housenumber: '10', osmKey: 'building', osmValue: 'house', kind: 'house', locality: 'Roncocesi', district: 'Roncocesi', postcode: '42023', lat: 44.735, lon: 10.578 });
+    var place = pf({ name: 'Reggio Emilia', osmKey: 'place', osmValue: 'city', kind: 'city', city: 'Reggio Emilia', locality: '', district: '', postcode: '', state: 'Emilia-Romagna', lat: 44.698, lon: 10.631 });
+
+    ok('v1.42.0 Photon: classificazione via, civico, località',
+      PR._photonKind(ron1) === 'street' && PR._photonKind(house) === 'address' && PR._photonKind(place) === 'locality',
+      [PR._photonKind(ron1), PR._photonKind(house), PR._photonKind(place)].join('/'));
+
+    ok('v1.42.0 etichette: frazione/district e civico, senza duplicare città o paese Italia',
+      PR._photonLabel(ron1) === 'Via Carlo Marx, Roncocesi, Reggio Emilia' &&
+      PR._photonLabel(pieve) === 'Via Carlo Marx, Pieve Modolena, Reggio Emilia' &&
+      PR._photonLabel(house) === 'Via Roma 10, Roncocesi, Reggio Emilia' &&
+      PR._photonLabel(place) === 'Reggio Emilia, Emilia-Romagna' &&
+      PR._photonDisplayName(ron1) === 'Via Carlo Marx, Roncocesi' &&
+      PR._photonDisplayName(pieve) === 'Via Carlo Marx, Pieve Modolena' &&
+      PR._photonMainName(house) === 'Via Roma 10' &&
+      PR._photonMainName(ron1) === 'Via Carlo Marx',
+      [PR._photonLabel(ron1), '|', PR._photonLabel(pieve), '|', PR._photonLabel(house), '|', PR._photonLabel(place)].join(' '));
+
+    var oldLang = I.getLang();
+    I.setLang('en', { reload: false });
+    var detEn = [PR._photonDetail(ron1), PR._photonDetail(house), PR._photonDetail(place)];
+    I.setLang('it', { reload: false });
+    var detIt = [PR._photonDetail(ron1), PR._photonDetail(house), PR._photonDetail(place)];
+    I.setLang(oldLang, { reload: false });
+    ok('v1.42.0 dettagli localizzati IT/EN con CAP per via e civico',
+      detEn[0] === 'Street · 42023' && detEn[1] === 'Address · 42023' && detEn[2] === 'Locality' &&
+      detIt[0] === 'Via / strada · 42023' && detIt[1] === 'Indirizzo · 42023' && detIt[2] === 'Località',
+      detEn.join(' | ') + ' // ' + detIt.join(' | '));
+
+    var clustered = PR._clusterPhotonFeatures([ron1, ron2, pieve, cad, house, place]);
+    ok('v1.42.0 cluster: unisce i due tratti Roncocesi (stesso CAP, ~241 m), separa Pieve Modolena e Cadelbosco',
+      clustered.length === 5 &&
+      clustered.filter(function (x) { return PR._photonMainName(x) === 'Via Carlo Marx' && x.city === 'Reggio Emilia' && x.postcode === '42023'; }).length === 1 &&
+      clustered.filter(function (x) { return x.postcode === '42124'; }).length === 1 &&
+      clustered.filter(function (x) { return x.city === 'Cadelbosco di Sopra'; }).length === 1 &&
+      clustered.some(function (x) { return x.osmId === 1; }) &&
+      !clustered.some(function (x) { return x.osmId === 2; }),
+      clustered.map(function (x) { return x.osmId + ':' + PR._photonLabel(x); }).join(' ; '));
+
+    var aReg = { lat: 44.735, lon: 10.578 };
+    var aMil = { lat: 45.475, lon: 9.11 };
+    var bol = { lat: 44.4839, lon: 11.3946 };
+    var mil = { lat: 45.4753, lon: 9.1107 };
+    ok('v1.42.0 prossimità: boost morbido entro 15/40/80 km, zero oltre e senza ancora',
+      PR._proximityScore(ron1.lat, ron1.lon, aReg) === 2.5 &&
+      PR._proximityScore(cad.lat, cad.lon, aReg) === 2.5 &&
+      PR._proximityScore(bol.lat, bol.lon, aReg) === 0.4 &&
+      PR._proximityScore(mil.lat, mil.lon, aReg) === 0 &&
+      PR._proximityScore(ron1.lat, ron1.lon, null) === 0 &&
+      PR._validAnchor(aReg) && PR._validAnchor({ lat: 'x', lon: 1 }) === null &&
+      PR._validAnchor({ lat: 200, lon: 10 }) === null,
+      [PR._proximityScore(ron1.lat, ron1.lon, aReg), PR._proximityScore(bol.lat, bol.lon, aReg), PR._proximityScore(mil.lat, mil.lon, aReg)].join('/'));
+
+    ok('v1.42.0 Nominatim: tipo e dettaglio localizzati (civico, strada, località)',
+      PR._nominatimKind({ category: 'highway', address: {} }) === 'street' &&
+      PR._nominatimKind({ category: 'building', address: { house_number: '10', postcode: '42100' } }) === 'address' &&
+      PR._nominatimKind({ category: 'place', address: {} }) === 'locality' &&
+      /10|42100/.test(PR._nominatimDetail({ category: 'building', address: { house_number: '10', postcode: '42100' } })),
+      PR._nominatimDetail({ category: 'highway', address: { postcode: '42023' } }));
+
+    ok('v1.42.0 icone: set distinto per strada, civico, luogo, zona, ricerca; niente vecchia icona ambigua',
+      Object.keys(A._icons).sort().join(',') === 'address,place,search,street,zone' &&
+      A._icons.address.indexOf('M4 19 9 5') < 0 &&
+      A._iconForItem({ kind: 'street' }, false) === A._icons.street &&
+      A._iconForItem({ kind: 'address' }, false) === A._icons.address &&
+      A._iconForItem({ kind: 'locality' }, false) === A._icons.place &&
+      A._iconForItem({ kind: 'locality' }, true) === A._icons.zone &&
+      A._iconForItem({ action: 'lookup' }, false) === A._icons.search &&
+      A._icons.street.indexOf('width="18"') >= 0 && A._icons.street.indexOf('viewBox="0 0 24 24"') >= 0 &&
+      A._icons.street.indexOf('aria-hidden') < 0,
+      Object.keys(A._icons).join(','));
+
+    ok('v1.42.0 inputDisplayValue: usa displayName (nome + località) per le vie',
+      A._inputDisplayValue({ displayName: 'Via Carlo Marx, Roncocesi', name: 'Via Carlo Marx', kind: 'street' }) === 'Via Carlo Marx, Roncocesi' &&
+      A._inputDisplayValue({ name: 'Via Roma 10', kind: 'address' }) === 'Via Roma 10' &&
+      A._inputDisplayValue({ name: 'Reggio Emilia', kind: 'locality' }) === 'Reggio Emilia',
+      A._inputDisplayValue({ displayName: 'Via Carlo Marx, Roncocesi', name: 'Via Carlo Marx', kind: 'street' }));
+
+    var keys142 = ['ac.kind.address', 'ac.kind.street', 'ac.kind.locality', 'ac.kind.place', 'ac.kind.zone'];
+    ok('v1.42.0 chiavi i18n ac.kind.* EN/IT presenti',
+      keys142.every(function (k) { var d = I._dict[k]; return d && d.en && d.it; }) &&
+      I._dict['ac.kind.street'].en === 'Street' && I._dict['ac.kind.street'].it === 'Via / strada',
+      keys142.map(function (k) { return k + '=' + I._dict[k].en + '/' + I._dict[k].it; }).join(' | '));
+  })();
+
+  async function runAsyncV1420() {
+    section('v1.42.0 - Autocomplete: Photon con bias morbido, cluster e ranking');
+    var PR = TP.Providers, I = TP.I18N;
+    var origFetch = window.fetch, oldLang = I.getLang();
+    function feature(osmId, props, lon, lat) {
+      var p = { name: 'Via Carlo Marx', type: 'street', osm_key: 'highway', osm_value: 'residential', city: 'Reggio Emilia', country: 'Italia', district: '', locality: '', postcode: '', street: '', housenumber: '' };
+      Object.keys(props || {}).forEach(function (k) { p[k] = props[k]; });
+      p.osm_id = osmId;
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: p };
+    }
+    var photonData = { type: 'FeatureCollection', features: [
+      feature(142059659, { locality: 'Roncocesi', district: 'Roncocesi', postcode: '42023', osm_value: 'residential' }, 10.5785624, 44.7356217),
+      feature(388260188, { locality: 'Il Carrobbio', district: 'Roncocesi', postcode: '42023', osm_value: 'unclassified' }, 10.5776499, 44.7335501),
+      feature(477672013, { locality: 'Il Cantone di Pieve Modolena', district: 'Pieve Modolena', postcode: '42124', osm_value: 'tertiary' }, 10.5744568, 44.7183472),
+      feature(587450558, { city: 'Cadelbosco di Sopra', locality: '', district: 'Cadelbosco di Sopra', postcode: '42023', osm_value: 'tertiary' }, 10.5897656, 44.7492941),
+      feature(1018744766, { city: 'Milano', locality: 'Quarto Cagnino', district: 'Municipio 7', postcode: '20153', osm_value: 'residential' }, 9.1106738, 45.4752716)
+    ] };
+    var omData = { results: [
+      { name: 'Reggio Emilia', admin1: 'Emilia-Romagna', admin2: 'Reggio Emilia', country: 'Italia', countryCode: 'IT', latitude: 44.698, longitude: 10.631, population: 170000 },
+      { name: 'Milano', admin1: 'Lombardia', admin2: 'Milano', country: 'Italia', countryCode: 'IT', latitude: 45.464, longitude: 9.19, population: 1300000 }
+    ] };
+    try {
+      I.setLang('it', { reload: false });
+      var urls = [];
+      window.fetch = async function (url) {
+        urls.push(String(url));
+        if (String(url).indexOf('photon.komoot.io') >= 0) return { ok: true, status: 200, text: async function () { return JSON.stringify(photonData); } };
+        if (String(url).indexOf('open-meteo') >= 0) return { ok: true, status: 200, text: async function () { return JSON.stringify(omData); } };
+        return { ok: true, status: 200, text: async function () { return '{}'; } };
+      };
+      var res = await PR.Places.suggest('via carlo marx', { anchor: { lat: 44.735, lon: 10.578 } });
+      var photonUrl = urls.filter(function (u) { return u.indexOf('photon.komoot.io') >= 0; })[0] || '';
+      var carlo = res.filter(function (it) { return it.kind === 'street' && it.name === 'Via Carlo Marx'; });
+      var ron = carlo.filter(function (it) { return /Roncocesi/.test(it.label); });
+      var pie = carlo.filter(function (it) { return /Pieve Modolena/.test(it.label); });
+      ok('v1.42.0 suggest con ancora: URL Photon con lat/lon/zoom=8/location_bias_scale=0.2',
+        photonUrl.indexOf('lat=44.735000') >= 0 && photonUrl.indexOf('lon=10.578000') >= 0 &&
+        photonUrl.indexOf('zoom=8') >= 0 && photonUrl.indexOf('location_bias_scale=0.2') >= 0 &&
+        photonUrl.indexOf('q=via%20carlo%20marx') >= 0,
+        photonUrl);
+      ok('v1.42.0 suggest con ancora Reggio: cluster Roncocesi, Pieve Modolena distinta, niente doppioni',
+        res.length >= 3 && ron.length === 1 && pie.length === 1 &&
+        /Via Carlo Marx, Roncocesi, Reggio Emilia/.test(ron[0].label) &&
+        /Via Carlo Marx, Pieve Modolena, Reggio Emilia/.test(pie[0].label) &&
+        ron[0].displayName === 'Via Carlo Marx, Roncocesi' &&
+        ron[0].detail === 'Via / strada · 42023' && pie[0].detail === 'Via / strada · 42124' &&
+        ron[0].kind === 'street' && pie[0].kind === 'street' &&
+        !carlo.some(function (it) { return /Il Carrobbio/.test(it.label); }),
+        res.map(function (it) { return it.label + ' [' + it.kind + ']'; }).join(' ; '));
+      ok('v1.42.0 suggest con ancora: risultati locali in cima e Milano non prima dei Reggio',
+        res.length > 0 && res[0].lat > 44.65 && res[0].lat < 44.80 && res[0].lon > 10.50 && res[0].lon < 10.70 &&
+        res.some(function (it) { return it.kind === 'locality' && it.name === 'Reggio Emilia' && it.detail === 'Località'; }) &&
+        (res.findIndex(function (it) { return /Reggio Emilia/.test(it.label); }) < res.findIndex(function (it) { return /Milano/.test(it.label); })),
+        res.map(function (it) { return it.label + ' @' + Number(it.lat).toFixed(2); }).join(' ; '));
+
+      // senza ancora: nessun parametro di bias
+      urls = [];
+      var resNo = await PR.Places.suggest('via carlo marx', {});
+      var photonUrlNo = urls.filter(function (u) { return u.indexOf('photon.komoot.io') >= 0; })[0] || '';
+      ok('v1.42.0 suggest senza ancora: URL Photon senza parametri di bias, risultati globali',
+        photonUrlNo.length > 0 && photonUrlNo.indexOf('lat=') < 0 && photonUrlNo.indexOf('lon=') < 0 &&
+        photonUrlNo.indexOf('location_bias_scale') < 0 && photonUrlNo.indexOf('zoom=') < 0 &&
+        resNo.some(function (it) { return /Milano/.test(it.label); }) && resNo.some(function (it) { return /Bologna|Roncocesi|Pieve/.test(it.label) || it.kind === 'locality'; }),
+        photonUrlNo);
+    } finally {
+      window.fetch = origFetch;
+      I.setLang(oldLang, { reload: false });
+    }
+  }
+
   /* ---------- output ---------- */
   function renderResults() {
     var passed = 0, failed = 0;
@@ -4577,5 +4745,7 @@
     ok('v1.40.0: test asincroni senza errori imprevisti', false, String(e && e.stack || e));
   }).then(runAsyncV1410).catch(function (e) {
     ok('v1.41.0: test asincroni senza errori imprevisti', false, String(e && e.stack || e));
+  }).then(runAsyncV1420).catch(function (e) {
+    ok('v1.42.0: test asincroni senza errori imprevisti', false, String(e && e.stack || e));
   }).then(renderResults);
 })();

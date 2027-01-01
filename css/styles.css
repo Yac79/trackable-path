@@ -312,7 +312,7 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
 input[type="number"] { -moz-appearance: textfield; }
 
 .input-icon { position: relative; }
-.input-icon svg {
+.input-icon > svg {
   position: absolute;
   left: 13px;
   top: 50%;
@@ -1081,9 +1081,10 @@ body.modal-open { overflow: hidden; }
   overflow-y: auto;
   text-align: left;
 }
-.ac-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+.ac-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
 .ac-item:hover, .ac-item.active { background: var(--ac-option-hover); }
-.ac-item-icon { flex: none; color: var(--accent); margin-top: 1px; display: inline-flex; }
+.ac-item-icon { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+.ac-item-icon svg { display: block; width: 18px; height: 18px; }
 .ac-item-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .ac-item-label { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
 .ac-item-detail { font-size: 11.5px; color: var(--muted); line-height: 1.3; }

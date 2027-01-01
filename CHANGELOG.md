@@ -4,6 +4,13 @@ Public release highlights for Trackable Path. The app's in-app guide
 (**What's new**) and the GitHub Releases page contain the detailed release
 notes for each version.
 
+## v1.42.0
+
+- **Contextual address suggestions:** suggestions are gently biased toward the chosen start point (Finish field) or the chosen area (start field) using Photon location bias (`zoom=8`, `location_bias_scale=0.2`); other cities remain in the list, and Open-Meteo places receive a soft proximity boost.
+- **Clearer same-named streets:** labels now include locality/frazione, postcode and house number where available (e.g. `Via Carlo Marx, Roncocesi, Reggio Emilia`), nearby OpenStreetMap segments of the same street in the same city/postcode are grouped, duplicate locality labels are removed, and suggestion details are localized in English and Italian.
+- **New suggestion icons:** distinct clear icons for streets (street sign), house numbers (house), places (map pin), areas (mountains) and exact-address search (magnifier), with a visible icon well and fixed SVG scoping inside input fields.
+- 13 new unit tests (total **658**).
+
 ## v1.41.0
 
 - **Turn-by-turn TCX course:** section 5 becomes **GPX, KML and TCX tracks** and adds **Download TCX course**.
